@@ -1,0 +1,42 @@
+# ── Environment files (NEVER commit secrets) ────────────────────────────────
+*.env
+.env
+.env.*
+.env.local
+.env.*.local
+
+# ── Dependencies ─────────────────────────────────────────────────────────────
+node_modules/
+.pnp
+.pnp.js
+
+# ── Build outputs ─────────────────────────────────────────────────────────────
+.next/
+dist/
+build/
+
+# ── Python ────────────────────────────────────────────────────────────────────
+__pycache__/
+*.pyc
+*.pyo
+ml-api/venv/
+ml-api/__pycache__/
+*.pkl
+
+# ── Vercel ────────────────────────────────────────────────────────────────────
+.vercel
+
+# ── Editor / OS ───────────────────────────────────────────────────────────────
+.DS_Store
+.vscode/
+.idea/
+Thumbs.db
+
+# ── Logs ──────────────────────────────────────────────────────────────────────
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# ── Data files with potentially sensitive content ────────────────────────────
+backend/data/*.pdf

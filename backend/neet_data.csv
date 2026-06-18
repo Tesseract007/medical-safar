@@ -1,0 +1,16 @@
+college_name,state,type,fees,year,category,quota,round,closing_rank
+AIIMS New Delhi,Delhi,Government,5000,2024,General,AIQ,1,50
+AIIMS New Delhi,Delhi,Government,5000,2024,OBC,AIQ,1,280
+AIIMS New Delhi,Delhi,Government,5000,2024,SC,AIQ,1,1100
+AIIMS New Delhi,Delhi,Government,5000,2024,ST,AIQ,1,2400
+AIIMS New Delhi,Delhi,Government,5000,2024,EWS,AIQ,1,190
+Maulana Azad Medical College,Delhi,Government,12000,2024,General,AIQ,1,850
+Maulana Azad Medical College,Delhi,Government,12000,2024,OBC,AIQ,1,2100
+Maulana Azad Medical College,Delhi,Government,12000,2024,EWS,AIQ,2,3200
+Maulana Azad Medical College,Delhi,Government,12000,2024,SC,AIQ,2,5800
+Bangalore Medical College and Research Institute,Karnataka,Government,25000,2024,General,State,1,8500
+Bangalore Medical College and Research Institute,Karnataka,Government,25000,2024,OBC,State,2,22000
+Bangalore Medical College and Research Institute,Karnataka,Government,25000,2024,SC,State,3,48000
+Bangalore Medical College and Research Institute,Karnataka,Government,25000,2024,ST,State,3,72000
+Kasturba Medical College,Karnataka,Deemed,1800000,2024,General,Management,1,120000
+Kasturba Medical College,Karnataka,Deemed,1800000,2024,General,NRI,1,250000

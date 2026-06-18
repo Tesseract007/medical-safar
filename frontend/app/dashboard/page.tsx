@@ -766,40 +766,7 @@ export default function DashboardPage() {
     setIsDark(hasDark);
   }, []);
 
-  // Check if the authenticated user has completed onboarding
-  useEffect(() => {
-    if (sessionStatus !== "authenticated" || !session?.user?.email) return;
-
-    const email = encodeURIComponent(session.user.email);
-    fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/users/profile?email=${email}`, {
-      headers: authHeaders(),
-    })
-      .then(async (res) => {
-        if (res.status === 404) {
-          setShowOnboarding(true);
-          return;
-        }
-        if (!res.ok) return;
-        const data = await res.json();
-        if (!data.isProfileComplete) setShowOnboarding(true);
-        if (data.tier === "White Coat") setUserTier("White Coat");
-      })
-      .catch(() => {});
-  }, [session, sessionStatus]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  // Load the user's shortlist when authenticated
-  useEffect(() => {
-    if (sessionStatus !== "authenticated" || !session?.user?.email) return;
-    const email = encodeURIComponent(session.user.email);
-    fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/user/shortlist?email=${email}`, {
-      headers: authHeaders(),
-    })
-      .then((res) => (res.ok ? res.json() : []))
-      .then((data: ShortlistCollege[]) => setShortlist(data))
-      .catch(() => {});
-  }, [session, sessionStatus]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  // Fetch the HMAC bearer token from the server-side Next.js endpoint.
+  // Fetch the HMAC bearer token first — profile and shortlist effects depend on it.
   // This runs once per session and refreshes every 14 minutes (token TTL is 15m).
   useEffect(() => {
     if (sessionStatus !== "authenticated") return;
@@ -812,7 +779,7 @@ export default function DashboardPage() {
           setBearerToken(data.token ?? null);
         }
       } catch {
-        // Non-fatal — unprotected reads (colleges, profile) still work
+        // Non-fatal
       }
     }
 
@@ -820,6 +787,39 @@ export default function DashboardPage() {
     const interval = setInterval(fetchToken, 14 * 60 * 1000);
     return () => clearInterval(interval);
   }, [sessionStatus]);
+
+  // Check if the authenticated user has completed onboarding.
+  // Depends on bearerToken so it never fires before the token is ready — avoids 401s.
+  useEffect(() => {
+    if (sessionStatus !== "authenticated" || !session?.user?.email || !bearerToken) return;
+
+    const email = encodeURIComponent(session.user.email);
+    fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/users/profile?email=${email}`, {
+      headers: { Authorization: `Bearer ${bearerToken}` },
+    })
+      .then(async (res) => {
+        if (res.status === 404) { setShowOnboarding(true); return; }
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!data.isProfileComplete) setShowOnboarding(true);
+        if (data.tier === "White Coat") setUserTier("White Coat");
+      })
+      .catch(() => {});
+  }, [session, sessionStatus, bearerToken]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Load the user's shortlist.
+  // Also depends on bearerToken to prevent racing the token fetch.
+  useEffect(() => {
+    if (sessionStatus !== "authenticated" || !session?.user?.email || !bearerToken) return;
+
+    const email = encodeURIComponent(session.user.email);
+    fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/user/shortlist?email=${email}`, {
+      headers: { Authorization: `Bearer ${bearerToken}` },
+    })
+      .then((res) => (res.ok ? res.json() : []))
+      .then((data: ShortlistCollege[]) => setShortlist(data))
+      .catch(() => {});
+  }, [session, sessionStatus, bearerToken]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Helper: build Authorization header if token is available
   function authHeaders(): Record<string, string> {

@@ -23,9 +23,11 @@ const app = express();
 
 // ── CORS — allowlist only ─────────────────────────────────────────────────
 const ALLOWED_ORIGINS = [
+  "https://medicalsafar.com",
+  "https://www.medicalsafar.com",
+  "https://medical-safar.vercel.app",
   "http://localhost:3000",
   "http://127.0.0.1:3000",
-  "https://medical-safar.vercel.app",
   ...(process.env.ALLOWED_ORIGIN ? [process.env.ALLOWED_ORIGIN] : []),
 ];
 

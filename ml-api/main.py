@@ -11,7 +11,9 @@ app = FastAPI(
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
-        "https://medical-safar.vercel.app",  # Vercel production
+        "https://medicalsafar.com",          # Custom domain
+        "https://www.medicalsafar.com",      # www variant
+        "https://medical-safar.vercel.app",  # Vercel deployment URL
         "http://localhost:3000",              # Next.js dev server
         "http://127.0.0.1:3000",
     ],

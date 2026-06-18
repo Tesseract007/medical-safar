@@ -11,7 +11,8 @@ app = FastAPI(
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
-        "http://localhost:3000",   # Next.js dev server
+        "https://medical-safar.vercel.app",  # Vercel production
+        "http://localhost:3000",              # Next.js dev server
         "http://127.0.0.1:3000",
     ],
     allow_credentials=True,

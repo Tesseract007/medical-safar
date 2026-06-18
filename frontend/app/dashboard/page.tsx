@@ -280,7 +280,7 @@ async function generatePDF(
 
   // ── Footer on every page ─────────────────────────────────────────────────
   const totalPages = (
-    pdf.internal as { getNumberOfPages: () => number }
+    pdf.internal as any as { getNumberOfPages: () => number }
   ).getNumberOfPages();
   for (let i = 1; i <= totalPages; i++) {
     pdf.setPage(i);

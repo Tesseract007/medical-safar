@@ -39,34 +39,39 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     authorized({ auth }: { auth: { user?: unknown } | null }) {
       return !!auth?.user;
     },
-    async jwt({ token, account }: { token: JWT; account: unknown }) {
-      if (account) {
-        (token as JWT & { accessToken?: string }).accessToken =
-          (account as { access_token?: string }).access_token;
+    async jwt({ token, account }: any) {
+  // 1. If we already have the tier and role in the token, do nothing
+  if (token.tier && token.role) {
+    return token;
+  }
 
-        // Fetch tier + role from the backend on first sign-in
-        if (token.email) {
-          try {
-            const backendUrl = process.env.BACKEND_URL ?? "http://localhost:5000";
-            const res = await fetch(
-              `${backendUrl}/api/users/profile?email=${encodeURIComponent(token.email)}`
-            );
-            if (res.ok) {
-              const user = await res.json();
-              token.tier = user.tier === "White Coat" ? "White Coat" : "Free";
-              token.role = user.role === "admin" ? "admin" : "student";
-            } else {
-              token.tier = "Free";
-              token.role = "student";
-            }
-          } catch {
-            token.tier = "Free";
-            token.role = "student";
-          }
-        }
+  // 2. If an account is present, save the access token
+  if (account) {
+    (token as any).accessToken = (account as any).access_token;
+  }
+
+  // 3. Only fetch from backend if tier/role are missing
+  if (token.email) {
+    try {
+      const backendUrl = process.env.BACKEND_URL ?? "http://localhost:5000";
+      const res = await fetch(
+        `${backendUrl}/api/users/profile?email=${encodeURIComponent(token.email)}`
+      );
+      if (res.ok) {
+        const user = await res.json();
+        token.tier = user.tier === "White Coat" ? "White Coat" : "Free";
+        token.role = user.role === "admin" ? "admin" : "student";
+      } else {
+        token.tier = "Free";
+        token.role = "student";
       }
-      return token;
-    },
+    } catch {
+      token.tier = "Free";
+      token.role = "student";
+    }
+  }
+  return token;
+},
 
     async session({ session, token }: { session: Session; token: JWT }) {
       if (session.user) {

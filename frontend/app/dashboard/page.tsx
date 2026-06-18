@@ -839,7 +839,7 @@ export default function DashboardPage() {
     setShortlistToggling(collegeId);
     try {
       // Strip trailing slash to prevent double-slash 404s
-      const base = (process.env.NEXT_PUBLIC_BACKEND_URL ?? "http://localhost:5000").replace(/\/$/, "");
+      const base = (process.env.NEXT_PUBLIC_BACKEND_URL ?? "").replace(/\/$/, "");
       const res = await fetch(`${base}/api/user/shortlist/toggle`, {
         method: "POST",
         headers: {

@@ -111,7 +111,7 @@ export default function OnboardingModal({ userEmail, userName, bearerToken, onCo
 
     try {
       // Strip any trailing slash from the base URL to prevent double-slash 404s
-      const base = (process.env.NEXT_PUBLIC_BACKEND_URL ?? "http://localhost:5000").replace(/\/$/, "");
+      const base = (process.env.NEXT_PUBLIC_BACKEND_URL ?? "").replace(/\/$/, "");
       const res = await fetch(`${base}/api/users/profile`, {
         method: "PUT",
         headers: {

@@ -53,10 +53,15 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   // 3. Only fetch from backend if tier/role are missing
   if (token.email) {
     try {
-      const backendUrl = process.env.BACKEND_URL ?? "http://localhost:5000";
-      const res = await fetch(
-        `${backendUrl}/api/users/profile?email=${encodeURIComponent(token.email)}`
-      );
+            const backendUrl = process.env.BACKEND_URL;
+            if (!backendUrl) {
+              token.tier = "Free";
+              token.role = "student";
+              return token;
+            }
+            const res = await fetch(
+              `${backendUrl}/api/users/profile?email=${encodeURIComponent(token.email)}`
+            );
       if (res.ok) {
         const user = await res.json();
         token.tier = user.tier === "White Coat" ? "White Coat" : "Free";

@@ -1,3 +1,7 @@
 node_modules/
 .env
 *.log
+
+# ML artifacts — generated on Render at build time, not tracked in Git
+neet_rf_model.pkl
+neet_historical_data.csv

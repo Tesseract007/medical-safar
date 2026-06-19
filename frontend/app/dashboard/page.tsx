@@ -16,8 +16,12 @@ import AICounselorTerminal from "@/components/AICounselorTerminal";
 // ---------------------------------------------------------------------------
 
 interface PredictResponse {
-  score: number;
+  // Fields returned by the ML API (/predict-rank)
   predicted_rank: number;
+  total_score: number;
+  target_year: number;
+  // Derived client-side (not returned by the new endpoint)
+  score: number;
   confidence: "high" | "medium" | "low";
 }
 
@@ -81,6 +85,44 @@ function getRankLabel(rank: number): string {
   if (rank <= 10_000) return "Competitive state quota options";
   if (rank <= 50_000) return "Private college & deemed university range";
   return "State quota & private college options";
+}
+
+/** Returns the expected rank range accounting for NTA tie-breaker density.
+ *  In Advanced Mode the model receives exact subject scores, so no range
+ *  estimation is needed — we display the precision label instead.
+ */
+function getRankRange(
+  score: number,
+  predictedRank: number,
+  advancedMode: boolean
+): { display: string; range: string } {
+  // 720 override — exact top bracket from historical NTA data
+  if (score === 720) {
+    return { display: "#1", range: "Top Rank Bracket (1 – 17)" };
+  }
+
+  // Advanced mode: subject tie-breaker data fed directly → pinpoint result
+  if (advancedMode) {
+    return {
+      display: `#${formatRank(predictedRank)}`,
+      range: "Calculated via exact NTA subject tie-breaker",
+    };
+  }
+
+  // Quick Estimate: widen variance to bridge integer-score density gaps
+  let variance: number;
+  if (score >= 700) variance = 200;
+  else if (score >= 650) variance = 1_000;
+  else if (score >= 600) variance = 3_000;
+  else variance = 6_000;
+
+  const min = Math.max(1, predictedRank - variance);
+  const max = predictedRank + variance;
+
+  return {
+    display: `#${formatRank(predictedRank)}`,
+    range: `Expected Range: ${formatRank(min)} – ${formatRank(max)}`,
+  };
 }
 
 function formatRank(rank: number): string {
@@ -751,6 +793,13 @@ export default function DashboardPage() {
   // Trend accordion: stores the cutoff record _id that is currently expanded
   const [expandedTrendId, setExpandedTrendId] = useState<string | null>(null);
 
+  // Advanced mode — exact subject score inputs
+  const [isAdvancedMode, setIsAdvancedMode] = useState(false);
+  const [biologyScoreInput, setBiologyScoreInput] = useState<string>("");
+  const [impossibleScoreInfo, setImpossibleScoreInfo] = useState<{ original: number; fallback: number } | null>(null);
+  const [chemistryScoreInput, setChemistryScoreInput] = useState<string>("");
+  const [physicsScoreInput, setPhysicsScoreInput] = useState<string>("");
+
   // User tier / paywall
   const [userTier, setUserTier] = useState<"Free" | "White Coat">("Free");
   const [checkoutLoading, setCheckoutLoading] = useState(false);
@@ -1028,17 +1077,80 @@ export default function DashboardPage() {
     setFeeBracketFilter("Any");
     setExpandedTrendId(null);
 
+    // ── Impossible score intercept ────────────────────────────────────────
+    // Under NTA +4/-1 marking, certain integer scores cannot be achieved.
+    // 718/719 were briefly awarded via grace marks in 2024 but later
+    // revoked by the Supreme Court. Map these to the nearest valid score.
+    const IMPOSSIBLE_MAP: Record<number, number> = {
+      719: 720,
+      718: 716,
+      717: 716,
+      714: 715,
+      713: 712,
+      709: 710,
+    };
+
+    let apiScore = numericScore;
+    if (IMPOSSIBLE_MAP[numericScore] !== undefined) {
+      const fallback = IMPOSSIBLE_MAP[numericScore];
+      setImpossibleScoreInfo({ original: numericScore, fallback });
+      apiScore = fallback;
+    } else {
+      setImpossibleScoreInfo(null);
+    }
+
     try {
-      const res = await fetch(`${process.env.NEXT_PUBLIC_PYTHON_API_URL}/predict`, {
+      // Subject scores: use exact user inputs in Advanced Mode, otherwise
+      // estimate proportionally from the total using NTA mark distribution:
+      //   Biology  → 90 questions × 4 marks = 360 max (~50 % of total)
+      //   Chemistry → 45 questions × 4 marks = 180 max (~25 %)
+      //   Physics   → 45 questions × 4 marks = 180 max (~25 %)
+      let biologyScore:   number;
+      let chemistryScore: number;
+      let physicsScore:   number;
+
+      if (isAdvancedMode) {
+        biologyScore   = Math.max(0, Math.min(360, parseInt(biologyScoreInput,   10) || 0));
+        chemistryScore = Math.max(0, Math.min(180, parseInt(chemistryScoreInput, 10) || 0));
+        physicsScore   = Math.max(0, Math.min(180, parseInt(physicsScoreInput,   10) || 0));
+      } else {
+        // Use apiScore (fallback) for proportional split when impossible score is detected
+        biologyScore   = Math.round(apiScore * 0.50);
+        chemistryScore = Math.round((apiScore - biologyScore) * 0.50);
+        physicsScore   = apiScore - biologyScore - chemistryScore;
+      }
+
+      const base = (process.env.NEXT_PUBLIC_PYTHON_API_URL ?? "").replace(/\/$/, "");
+      const res = await fetch(`${base}/predict-rank`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ score: numericScore }),
+        body: JSON.stringify({
+          total_score:     apiScore,
+          biology_score:   biologyScore,
+          chemistry_score: chemistryScore,
+          physics_score:   physicsScore,
+          target_year:     2026,
+        }),
       });
+
       if (!res.ok) {
-        const data = await res.json().catch(() => ({}));
-        throw new Error(data?.detail ?? `Server error: ${res.status}`);
+        const errData = await res.json().catch(() => ({}));
+        throw new Error(errData?.detail ?? `Prediction server error: ${res.status}`);
       }
-      const data: PredictResponse = await res.json();
+
+      const raw = await res.json();
+
+      // Derive confidence tier client-side (the ML endpoint does not return it)
+      let confidence: "high" | "medium" | "low" = "low";
+      if (apiScore >= 650) confidence = "high";
+      else if (apiScore >= 450) confidence = "medium";
+
+      const data: PredictResponse = {
+        ...raw,
+        score: numericScore,   // preserve original user-entered score for display
+        confidence,
+      };
+
       setResult(data);
       await fetchColleges(data.predicted_rank);
     } catch (err: unknown) {
@@ -1107,43 +1219,133 @@ export default function DashboardPage() {
 
         {/* Input card */}
         <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 mb-6">
-          <label
-            htmlFor="score-input"
-            className="block text-xs font-semibold uppercase tracking-widest text-slate-400 dark:text-slate-500 mb-3"
-          >
-            Your NEET Score (0 – 720)
-          </label>
-          <div className="flex flex-col gap-3 sm:flex-row">
-            <div className="relative flex-1">
-              <input
-                id="score-input"
-                type="number"
-                min={0}
-                max={720}
-                value={score}
-                onChange={(e) => setScore(e.target.value)}
-                onKeyDown={handleKeyDown}
-                placeholder="e.g. 620"
-                className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-4 py-3 text-lg font-semibold text-slate-900 dark:text-slate-50 placeholder-slate-300 dark:placeholder-slate-600 outline-none focus:ring-2 focus:ring-emerald-500/50 transition-all"
-              />
-              {score && !isValidScore && (
-                <p className="mt-1 text-xs text-rose-500">Score must be between 0 and 720.</p>
-              )}
-            </div>
-            <button
-              onClick={handlePredict}
-              disabled={!isValidScore || isWorking}
-              className="inline-flex h-[52px] items-center justify-center gap-2 rounded-xl bg-emerald-600 px-8 text-sm font-semibold text-white transition-all duration-300 hover:bg-emerald-500 hover:-translate-y-0.5 hover:shadow-[0_0_20px_rgba(16,185,129,0.3)] disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:translate-y-0 disabled:hover:shadow-none sm:w-auto w-full"
-            >
-              {loading ? (
-                <>
-                  <Spinner /> Predicting…
-                </>
-              ) : (
-                "Predict Rank"
-              )}
-            </button>
+
+          {/* ── Segmented tab control ── */}
+          <div className="flex w-full rounded-full bg-slate-800/50 p-1 mb-6">
+            {[
+              { label: "Quick Estimate",    value: false },
+              { label: "Pinpoint Accuracy", value: true  },
+            ].map(({ label, value }) => (
+              <button
+                key={label}
+                type="button"
+                onClick={() => {
+                  setIsAdvancedMode(value);
+                  setBiologyScoreInput("");
+                  setChemistryScoreInput("");
+                  setPhysicsScoreInput("");
+                }}
+                className={`flex-1 rounded-full py-1.5 text-xs font-semibold transition-all duration-200 ${
+                  isAdvancedMode === value
+                    ? "bg-emerald-500/20 text-emerald-400 dark:text-emerald-400"
+                    : "text-slate-400 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-300"
+                }`}
+              >
+                {label}
+              </button>
+            ))}
           </div>
+
+          {/* ── Simple total score input — always rendered, hidden in advanced mode ── */}
+          <div
+            className={`grid transition-all duration-300 ease-in-out ${
+              isAdvancedMode
+                ? "grid-rows-[0fr] opacity-0 pointer-events-none invisible"
+                : "grid-rows-[1fr] opacity-100 pointer-events-auto visible"
+            }`}
+          >
+            <div className="overflow-hidden">
+              <div className="pb-3">
+                <label htmlFor="score-input" className="block text-xs font-semibold uppercase tracking-widest text-slate-400 dark:text-slate-500 mb-2">
+                  Your NEET Score (0 – 720)
+                </label>
+                <input
+                  id="score-input"
+                  type="number"
+                  min={0}
+                  max={720}
+                  value={score}
+                  onChange={(e) => setScore(e.target.value)}
+                  onKeyDown={handleKeyDown}
+                  placeholder="e.g. 620"
+                  className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-4 py-3 text-lg font-semibold text-slate-900 dark:text-slate-50 placeholder-slate-300 dark:placeholder-slate-600 outline-none focus:ring-2 focus:ring-emerald-500/50 transition-all"
+                />
+                {score && !isValidScore && (
+                  <p className="mt-1 text-xs text-rose-500">Score must be between 0 and 720.</p>
+                )}
+              </div>
+            </div>
+          </div>
+
+          {/* ── Advanced subject inputs — accordion ── */}
+          <div
+            className={`grid transition-all duration-300 ease-in-out ${
+              isAdvancedMode
+                ? "grid-rows-[1fr] opacity-100 pointer-events-auto visible"
+                : "grid-rows-[0fr] opacity-0 pointer-events-none invisible"
+            }`}
+          >
+            <div className="overflow-hidden">
+              <div className="pb-3 flex flex-col gap-3">
+                <label className="block text-xs font-semibold uppercase tracking-widest text-slate-400 dark:text-slate-500">
+                  Subject-Wise Scores
+                </label>
+                <div className="grid grid-cols-3 gap-3">
+                  {[
+                    { id: "bio-input",  label: "Biology",   max: 360, val: biologyScoreInput,   set: setBiologyScoreInput   },
+                    { id: "chem-input", label: "Chemistry", max: 180, val: chemistryScoreInput, set: setChemistryScoreInput },
+                    { id: "phy-input",  label: "Physics",   max: 180, val: physicsScoreInput,   set: setPhysicsScoreInput   },
+                  ].map(({ id, label, max, val, set }) => (
+                    <div key={id} className="flex flex-col gap-1">
+                      <label htmlFor={id} className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+                        {label} <span className="text-slate-500 dark:text-slate-600">(max {max})</span>
+                      </label>
+                      <input
+                        id={id}
+                        type="number"
+                        min={0}
+                        max={max}
+                        value={val}
+                        onChange={(e) => {
+                          set(e.target.value);
+                          // Auto-update total score as the sum of the three fields
+                          const bio  = id === "bio-input"  ? parseInt(e.target.value, 10) || 0 : parseInt(biologyScoreInput,   10) || 0;
+                          const chem = id === "chem-input" ? parseInt(e.target.value, 10) || 0 : parseInt(chemistryScoreInput, 10) || 0;
+                          const phy  = id === "phy-input"  ? parseInt(e.target.value, 10) || 0 : parseInt(physicsScoreInput,   10) || 0;
+                          setScore(String(bio + chem + phy));
+                        }}
+                        placeholder="0"
+                        className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2.5 text-base font-semibold text-slate-900 dark:text-slate-50 placeholder-slate-300 dark:placeholder-slate-600 outline-none focus:ring-2 focus:ring-emerald-500/50 transition-all"
+                      />
+                    </div>
+                  ))}
+                </div>
+                {/* Computed total feedback */}
+                <p className="text-xs text-slate-400 dark:text-slate-500">
+                  Total score:{" "}
+                  <span className={`font-semibold tabular-nums ${isValidScore ? "text-emerald-600 dark:text-emerald-400" : "text-rose-500"}`}>
+                    {score || "0"} / 720
+                  </span>
+                  {score && !isValidScore && (
+                    <span className="ml-2 text-rose-500">— exceeds maximum</span>
+                  )}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* ── Predict button ── */}
+          <button
+            onClick={handlePredict}
+            disabled={!isValidScore || isWorking}
+            className="w-full inline-flex h-[52px] items-center justify-center gap-2 rounded-xl bg-emerald-600 px-8 text-sm font-semibold text-white transition-all duration-300 hover:bg-emerald-500 hover:-translate-y-0.5 hover:shadow-[0_0_20px_rgba(16,185,129,0.3)] disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:translate-y-0 disabled:hover:shadow-none"
+          >
+            {loading ? (
+              <><Spinner /> Predicting…</>
+            ) : (
+              "Predict Rank"
+            )}
+          </button>
         </div>
 
         {/* Error */}
@@ -1176,10 +1378,39 @@ export default function DashboardPage() {
                 <p className="text-xs font-semibold uppercase tracking-widest text-slate-400 mb-2">
                   Predicted All-India Rank
                 </p>
-                <p className="text-6xl font-bold tabular-nums mb-3 bg-clip-text text-transparent bg-gradient-to-r from-emerald-400 to-teal-600 dark:from-emerald-400 dark:to-cyan-400">
-                  #{formatRank(result.predicted_rank)}
-                </p>
+                {(() => {
+                  const { display, range } = getRankRange(result.score, result.predicted_rank, isAdvancedMode);
+                  return (
+                    <>
+                      <p className="text-6xl font-bold tabular-nums mb-1 bg-clip-text text-transparent bg-gradient-to-r from-emerald-400 to-teal-600 dark:from-emerald-400 dark:to-cyan-400">
+                        {display}
+                      </p>
+                      <p className="text-xs font-medium text-emerald-400/70 mb-3 tabular-nums">
+                        {range}
+                      </p>
+                    </>
+                  );
+                })()}
                 <p className="text-sm text-slate-300">{getRankLabel(result.predicted_rank)}</p>
+
+                {/* Impossible score educational warning */}
+                {impossibleScoreInfo && (
+                  <div className="mt-5 p-4 bg-amber-500/10 border border-amber-500/20 rounded-lg text-sm text-amber-400/90 text-left leading-relaxed animate-in fade-in slide-in-from-top-2 duration-300">
+                    <strong className="block mb-1.5 text-amber-400 flex items-center gap-2">
+                      <svg className="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                        <path fillRule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
+                      </svg>
+                      Mathematically Impossible Score
+                    </strong>
+                    Under the NTA +4/−1 marking scheme, a score of {impossibleScoreInfo.original} cannot be achieved.
+                    While grace marks (like 718/719) were briefly awarded in 2024, they were later revoked by the Supreme Court.
+                    <span className="block mt-2 font-medium">
+                      The rank shown above is calculated using the closest valid score:{" "}
+                      <span className="text-amber-300">{impossibleScoreInfo.fallback}</span>.
+                    </span>
+                  </div>
+                )}
+
                 {conf && (
                   <div className="mt-5 inline-flex items-center gap-1.5 rounded-full border border-emerald-500/20 bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-400">
                     <span className={`h-1.5 w-1.5 rounded-full ${conf.dot}`} />

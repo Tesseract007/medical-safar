@@ -35,6 +35,70 @@ const features = [
   },
 ];
 
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://www.medicalsafar.com/#app",
+      "name": "Medical Safar NEET Rank Predictor",
+      "applicationCategory": "EducationalApplication",
+      "operatingSystem": "Any",
+      "url": "https://www.medicalsafar.com",
+      "description":
+        "India's most accurate AI-powered NEET rank predictor and college counseling tool. Predict your All-India rank, explore 700+ medical college cutoffs, and plan your MCC counseling strategy — free for NEET 2026 aspirants.",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "INR",
+      },
+      "provider": {
+        "@type": "Organization",
+        "name": "Medical Safar",
+        "url": "https://www.medicalsafar.com",
+      },
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://www.medicalsafar.com/#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "How accurate is the NEET Rank Predictor for 2026?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Our predictor uses machine learning models trained on four consecutive years of real NEET examination data (2022–2025), including All-India rank distributions, score-to-rank conversion patterns, and year-on-year difficulty normalization. While no tool can guarantee a perfect rank prediction — since the final rank depends on the performance of all appearing candidates — our model consistently estimates within a narrow band for scores across all difficulty levels. We display a confidence indicator (High / Medium / Low) with each prediction so you can assess reliability for your specific score range.",
+          },
+        },
+        {
+          "@type": "Question",
+          "name": "What is the difference between All India Quota (AIQ) and State Quota?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "All India Quota (AIQ) comprises 15% of MBBS/BDS seats in government medical colleges across India, plus 100% of seats in central institutions like AIIMS and JIPMER. These seats are filled through centralized MCC counseling and are open to candidates from any state. State Quota covers the remaining 85% of government college seats and is filled by each state's own counseling authority, typically giving preference to domicile residents. Management and NRI quotas are separate and apply primarily to private and deemed universities. Your home state and AIR both determine which quota you're eligible to compete in.",
+          },
+        },
+        {
+          "@type": "Question",
+          "name": "Can this tool predict my chances for government medical colleges?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Medical Safar pulls verified closing rank data from official MCC and state counseling rounds to calculate your probability of admission at each government college. We classify colleges into three tiers based on your predicted rank relative to their historical cutoff: Dream (closing rank is below your rank — a stretch), Target (within ±500 ranks — competitive), and Safe (closing rank comfortably above your rank — high probability). These ratings are updated after each completed counseling cycle to reflect the most recent data available.",
+          },
+        },
+        {
+          "@type": "Question",
+          "name": "Do you provide personalized counseling assistance?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "White Coat subscribers get access to our AI Counseling Assistant — a RAG-powered chatbot trained on official MCC counseling rules, state authority guidelines, and historical round data. It can answer nuanced questions about stray vacancy rounds, upgrade chances, reporting procedures, and branch-specific cutoffs. Additionally, our expert counselors are available directly on WhatsApp for one-on-one guidance — click the WhatsApp button on any page to start a conversation with a real counselor who can review your specific profile.",
+          },
+        },
+      ],
+    },
+  ],
+};
+
 export default function HomePage() {
   return (
     <div className="min-h-screen flex flex-col bg-slate-950 text-white">
@@ -59,6 +123,12 @@ export default function HomePage() {
       </header>
 
       <main className="relative flex flex-1 flex-col overflow-hidden">
+        {/* JSON-LD structured data for Google Rich Snippets */}
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        />
+
         {/* ── Ambient background layer ──────────────────────────────────── */}
         {/* Dot grid */}
         <div

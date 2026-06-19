@@ -8,8 +8,8 @@ from pydantic import BaseModel, Field
 
 app = FastAPI(
     title="NEET Rank Predictor API",
-    description="Predicts an all-India rank from a NEET score.",
-    version="0.1.0",
+    description="ML-powered all-India rank predictor for NEET aspirants.",
+    version="1.0.0",
 )
 
 app.add_middleware(
@@ -27,60 +27,31 @@ app.add_middleware(
 )
 
 # ---------------------------------------------------------------------------
-# Schemas
+# ML Model — resolved with two candidate paths so it works both locally
+# (where the .pkl lives in backend/) and on Render (where train_model.py
+# saves it next to main.py inside the ml-api service root).
 # ---------------------------------------------------------------------------
 
-class PredictRequest(BaseModel):
-    score: int = Field(..., ge=0, le=720, description="NEET score (0–720)")
+_HERE = os.path.dirname(os.path.abspath(__file__))
 
-
-class PredictResponse(BaseModel):
-    score: int
-    predicted_rank: int
-    confidence: str
-
-
-# ---------------------------------------------------------------------------
-# Placeholder rank formula
-#
-# NEET 2024 stats (approx):
-#   ~24 lakh candidates, max score 720
-#   A linear inversion gives a rough ballpark until the real ML model is ready.
-#
-#   rank ≈ MAX_CANDIDATES × (1 − score / MAX_SCORE) + 1
-#   Clamped to [1, MAX_CANDIDATES].
-# ---------------------------------------------------------------------------
-
-MAX_SCORE = 720
-MAX_CANDIDATES = 2_400_000
-
-
-def placeholder_predict(score: int) -> int:
-    rank = int(MAX_CANDIDATES * (1 - score / MAX_SCORE)) + 1
-    return max(1, min(rank, MAX_CANDIDATES))
-
-
-# ---------------------------------------------------------------------------
-# ML Model — loaded once at startup from the sibling backend directory.
-# The .pkl lives in backend/, while this API runs from ml-api/.
-# Resolve the path relative to this file so it works in any working directory.
-# ---------------------------------------------------------------------------
-
-_MODEL_PATH = os.path.join(
-    os.path.dirname(__file__), "..", "backend", "neet_rf_model.pkl"
-)
+_MODEL_CANDIDATES = [
+    os.path.join(_HERE, "neet_rf_model.pkl"),            # Render: saved in ml-api/
+    os.path.join(_HERE, "..", "backend", "neet_rf_model.pkl"),  # local dev
+]
 
 _rf_model = None
+
 
 def get_model():
     global _rf_model
     if _rf_model is None:
-        if not os.path.exists(_MODEL_PATH):
+        model_path = next((p for p in _MODEL_CANDIDATES if os.path.exists(p)), None)
+        if model_path is None:
             raise RuntimeError(
-                f"Model file not found at: {_MODEL_PATH}. "
-                "Run backend/train_model.py first."
+                "neet_rf_model.pkl not found. "
+                "Run: python generate_data.py && python train_model.py"
             )
-        _rf_model = joblib.load(_MODEL_PATH)
+        _rf_model = joblib.load(model_path)
     return _rf_model
 
 
@@ -100,7 +71,7 @@ DEFAULT_YEAR_CONTEXT = YEAR_CONTEXT[2026]
 
 
 # ---------------------------------------------------------------------------
-# ML request / response schemas
+# Schemas
 # ---------------------------------------------------------------------------
 
 class RankPredictionRequest(BaseModel):
@@ -126,40 +97,17 @@ def root():
     return {"status": "ok", "message": "NEET Rank Predictor API is running"}
 
 
-@app.post("/predict", response_model=PredictResponse)
-def predict(body: PredictRequest):
-    if body.score < 0 or body.score > MAX_SCORE:
-        raise HTTPException(status_code=422, detail="Score must be between 0 and 720.")
-
-    predicted_rank = placeholder_predict(body.score)
-
-    # Rough confidence tier based on score range
-    if body.score >= 650:
-        confidence = "high"
-    elif body.score >= 450:
-        confidence = "medium"
-    else:
-        confidence = "low"
-
-    return PredictResponse(
-        score=body.score,
-        predicted_rank=predicted_rank,
-        confidence=confidence,
-    )
-
-
 @app.post("/predict-rank", response_model=RankPredictionResponse)
 def predict_rank(body: RankPredictionRequest):
     """
     ML-powered rank predictor using the trained RandomForestRegressor.
 
-    Accepts subject-wise scores and the target exam year.  Returns a clean
-    integer All-India Rank derived from historical NTA anchor data (2023–2025).
+    Accepts subject-wise scores and the target exam year. Returns a clean
+    integer All-India Rank derived from historical NTA anchor data (2023–2025)
+    with index-based rank compression to eliminate ghost density.
     """
-    # Resolve year context — fall back to 2026 defaults for unknown years
     ctx = YEAR_CONTEXT.get(body.target_year, DEFAULT_YEAR_CONTEXT)
 
-    # Build a DataFrame matching the exact feature order used during training
     features = pd.DataFrame(
         [[
             body.target_year,

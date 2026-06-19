@@ -35,9 +35,19 @@ print("Training model on full dataset — this may take a few seconds...")
 model.fit(X, y)
 
 # ── 5. Save model to disk ─────────────────────────────────────────────────────
-output_path = "neet_rf_model.pkl"
-joblib.dump(model, output_path)
-print(f"\nModel saved to: {output_path}")
+# Save next to train_model.py (backend/) AND into ml-api/ so Render's
+# ml-api service can find it via the _MODEL_CANDIDATES lookup in main.py.
+import os as _os
+
+_here = _os.path.dirname(_os.path.abspath(__file__))
+output_paths = [
+    _os.path.join(_here, "neet_rf_model.pkl"),                   # backend/
+    _os.path.join(_here, "..", "ml-api", "neet_rf_model.pkl"),   # ml-api/
+]
+
+for output_path in output_paths:
+    joblib.dump(model, output_path)
+    print(f"\nModel saved to: {output_path}")
 
 # ── 6. Validate with in-sample R² score ──────────────────────────────────────
 y_pred = model.predict(X)

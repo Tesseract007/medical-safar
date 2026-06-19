@@ -15,12 +15,45 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Medical Safar | AI NEET Counseling Predictor",
+  metadataBase: new URL("https://www.medicalsafar.com"),
+
+  title: {
+    default: "Medical Safar | AI NEET Counselor & Predictor",
+    template: "%s | Medical Safar",
+  },
+
   description:
-    "The premier AI-powered companion for medical career journeys in India. Predict your NEET rank, explore college cutoffs, and plan your counseling strategy with confidence.",
+    "India's most accurate AI-powered NEET rank predictor and counseling platform. Predict your All-India rank, explore 700+ college cutoffs, and plan your MCC counseling strategy with confidence.",
+
   icons: {
     icon: "/assets/medicalsafar-favicon.svg",
     shortcut: "/assets/medicalsafar-favicon.svg",
+  },
+
+  openGraph: {
+    type: "website",
+    siteName: "Medical Safar",
+    locale: "en_IN",
+    url: "https://www.medicalsafar.com",
+    title: "Medical Safar | AI NEET Counselor & Predictor",
+    description:
+      "India's most accurate AI-powered NEET rank predictor and counseling platform. Explore 700+ college cutoffs and plan your MCC counseling strategy.",
+    images: [
+      {
+        url: "/assets/medicalsafar-favicon.svg",
+        width: 1200,
+        height: 630,
+        alt: "Medical Safar — AI NEET Counselor",
+      },
+    ],
+  },
+
+  twitter: {
+    card: "summary_large_image",
+    title: "Medical Safar | AI NEET Counselor & Predictor",
+    description:
+      "Predict your NEET rank and get AI-powered college counseling guidance. Free for NEET 2026 aspirants.",
+    images: ["/assets/medicalsafar-favicon.svg"],
   },
 };
 

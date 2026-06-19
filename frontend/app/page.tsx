@@ -1,5 +1,18 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Brain, TableProperties, Compass } from "lucide-react";
+
+export const metadata: Metadata = {
+  title: "Accurate NEET Rank Predictor & College Counseling Tool",
+  description:
+    "Use Medical Safar's AI-powered NEET rank predictor to instantly estimate your All-India rank. Explore real cutoff data for 700+ medical colleges and build your MCC choice list — free for NEET 2026 aspirants.",
+  openGraph: {
+    title: "Accurate NEET Rank Predictor & College Counseling Tool",
+    description:
+      "Instantly predict your NEET rank and explore 700+ medical college cutoffs. AI-powered counseling guidance for NEET 2026.",
+    url: "https://www.medicalsafar.com",
+  },
+};
 
 const features = [
   {

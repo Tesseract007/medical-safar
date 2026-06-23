@@ -10,6 +10,8 @@ import ChoiceCanvas, { ShortlistCollege } from "@/components/ChoiceCanvas";
 import TrendChart, { generateMockTrend } from "@/components/TrendChart";
 import CipherBadge from "@/components/CipherBadge";
 import AICounselorTerminal from "@/components/AICounselorTerminal";
+import TransparencyReport from "@/components/TransparencyReport";
+import TieBreakerViz from "@/components/TieBreakerViz";
 
 // ---------------------------------------------------------------------------
 // Types
@@ -350,23 +352,31 @@ function Spinner() {
   return (
     <svg className="h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none">
       <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-      <path
-        className="opacity-75"
-        fill="currentColor"
-        d="M4 12a8 8 0 018-8v4l3-3-3-3v4a8 8 0 00-8 8h4z"
-      />
+      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4l3-3-3-3v4a8 8 0 00-8 8h4z" />
     </svg>
+  );
+}
+
+/** Cinematic button-loading indicator for the predict trigger. */
+function PredictingLoader() {
+  return (
+    <span className="flex items-center gap-3">
+      <svg className="h-5 w-5 animate-spin shrink-0 text-slate-900" viewBox="0 0 24 24" fill="none">
+        <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="2.5" strokeDasharray="28 56" strokeLinecap="round" />
+      </svg>
+      <span className="font-bold text-slate-900 tracking-tight">Computing rank via ML model…</span>
+    </span>
   );
 }
 
 function StatCard({ label, value, sub }: { label: string; value: string; sub?: string }) {
   return (
-    <div className="rounded-2xl border border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-sm dark:shadow-none">
-      <p className="text-xs font-medium uppercase tracking-widest text-slate-400 dark:text-slate-500 mb-1">
+    <div className="rounded-2xl border border-white/[0.07] bg-white/[0.04] p-5">
+      <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-slate-500 mb-1">
         {label}
       </p>
-      <p className="text-2xl font-bold text-slate-900 dark:text-slate-50 tabular-nums">{value}</p>
-      {sub && <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{sub}</p>}
+      <p className="text-2xl font-black text-white tabular-nums">{value}</p>
+      {sub && <p className="mt-1 text-[11px] text-slate-500">{sub}</p>}
     </div>
   );
 }
@@ -1189,7 +1199,7 @@ export default function DashboardPage() {
   const isWorking = loading || collegesLoading;
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50 dark:bg-slate-950 font-sans">
+    <div className="min-h-screen flex flex-col bg-[#030712] font-sans text-white">
       {/* Onboarding modal — rendered via AnimatePresence for smooth exit */}
       <AnimatePresence>
         {showOnboarding && session?.user?.email && (
@@ -1208,149 +1218,200 @@ export default function DashboardPage() {
       <main className="mx-auto w-full max-w-5xl flex-1 px-4 md:px-8 py-12">
         {/* Page heading */}
         <div className="mb-10">
-          <h1 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-slate-50">
-            Counseling Predictor
+          <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-emerald-400 mb-2">AI Engine</p>
+          <h1 className="text-4xl font-bold tracking-tight text-white leading-tight">
+            NEET Rank Predictor
           </h1>
-          <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
-            Enter your expected NEET score for an instant all-India rank estimate and
-            personalised college recommendations.
+          <p className="mt-2 text-sm text-slate-400 max-w-lg">
+            ML-powered prediction anchored to real NTA data · Index-based rank compression · Tie-breaker aware
           </p>
         </div>
 
-        {/* Input card */}
-        <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 mb-6">
+        {/* ── Input card ─────────────────────────────────────────────── */}
+        <div
+          className="rounded-2xl p-[1px] mb-6"
+          style={{ background: "linear-gradient(135deg, rgba(16,185,129,0.35) 0%, rgba(6,182,212,0.15) 50%, rgba(124,58,237,0.2) 100%)" }}
+        >
+          <div className="rounded-2xl bg-[#0c1122] p-6">
 
-          {/* ── Segmented tab control ── */}
-          <div className="flex w-full rounded-full bg-slate-800/50 p-1 mb-6">
-            {[
-              { label: "Quick Estimate",    value: false },
-              { label: "Pinpoint Accuracy", value: true  },
-            ].map(({ label, value }) => (
-              <button
-                key={label}
-                type="button"
-                onClick={() => {
-                  setIsAdvancedMode(value);
-                  setBiologyScoreInput("");
-                  setChemistryScoreInput("");
-                  setPhysicsScoreInput("");
-                }}
-                className={`flex-1 rounded-full py-1.5 text-xs font-semibold transition-all duration-200 ${
-                  isAdvancedMode === value
-                    ? "bg-emerald-500/20 text-emerald-400 dark:text-emerald-400"
-                    : "text-slate-400 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-300"
-                }`}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-
-          {/* ── Simple total score input — always rendered, hidden in advanced mode ── */}
-          <div
-            className={`grid transition-all duration-300 ease-in-out ${
-              isAdvancedMode
-                ? "grid-rows-[0fr] opacity-0 pointer-events-none invisible"
-                : "grid-rows-[1fr] opacity-100 pointer-events-auto visible"
-            }`}
-          >
-            <div className="overflow-hidden">
-              <div className="pb-3">
-                <label htmlFor="score-input" className="block text-xs font-semibold uppercase tracking-widest text-slate-400 dark:text-slate-500 mb-2">
-                  Your NEET Score (0 – 720)
-                </label>
-                <input
-                  id="score-input"
-                  type="number"
-                  min={0}
-                  max={720}
-                  value={score}
-                  onChange={(e) => setScore(e.target.value)}
-                  onKeyDown={handleKeyDown}
-                  placeholder="e.g. 620"
-                  className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-4 py-3 text-lg font-semibold text-slate-900 dark:text-slate-50 placeholder-slate-300 dark:placeholder-slate-600 outline-none focus:ring-2 focus:ring-emerald-500/50 transition-all"
-                />
-                {score && !isValidScore && (
-                  <p className="mt-1 text-xs text-rose-500">Score must be between 0 and 720.</p>
-                )}
-              </div>
+            {/* ── Segmented tabs ── */}
+            <div className="flex w-full rounded-full bg-white/[0.05] border border-white/[0.07] p-1 mb-7">
+              {[
+                { label: "Quick Estimate",    value: false, hint: "Total score only" },
+                { label: "Pinpoint Accuracy", value: true,  hint: "Subject-wise · Tie-breaker" },
+              ].map(({ label, value, hint }) => (
+                <button
+                  key={label}
+                  type="button"
+                  onClick={() => {
+                    setIsAdvancedMode(value);
+                    // Preserve subject inputs when switching — do NOT reset them
+                  }}
+                  className={`group flex-1 flex flex-col items-center rounded-full py-2.5 px-4 transition-all duration-250 ${
+                    isAdvancedMode === value
+                      ? "bg-emerald-500/15 border border-emerald-500/30 shadow-[0_0_18px_rgba(16,185,129,0.12)]"
+                      : "hover:bg-white/[0.04] border border-transparent"
+                  }`}
+                >
+                  <span className={`text-xs font-bold transition-colors duration-200 ${isAdvancedMode === value ? "text-emerald-400" : "text-slate-500 group-hover:text-slate-300"}`}>
+                    {label}
+                  </span>
+                  <span className={`text-[10px] mt-0.5 transition-colors duration-200 ${isAdvancedMode === value ? "text-emerald-500/60" : "text-slate-600 group-hover:text-slate-500"}`}>
+                    {hint}
+                  </span>
+                </button>
+              ))}
             </div>
-          </div>
 
-          {/* ── Advanced subject inputs — accordion ── */}
-          <div
-            className={`grid transition-all duration-300 ease-in-out ${
-              isAdvancedMode
-                ? "grid-rows-[1fr] opacity-100 pointer-events-auto visible"
-                : "grid-rows-[0fr] opacity-0 pointer-events-none invisible"
-            }`}
-          >
-            <div className="overflow-hidden">
-              <div className="pb-3 flex flex-col gap-3">
-                <label className="block text-xs font-semibold uppercase tracking-widest text-slate-400 dark:text-slate-500">
-                  Subject-Wise Scores
-                </label>
-                <div className="grid grid-cols-3 gap-3">
-                  {[
-                    { id: "bio-input",  label: "Biology",   max: 360, val: biologyScoreInput,   set: setBiologyScoreInput   },
-                    { id: "chem-input", label: "Chemistry", max: 180, val: chemistryScoreInput, set: setChemistryScoreInput },
-                    { id: "phy-input",  label: "Physics",   max: 180, val: physicsScoreInput,   set: setPhysicsScoreInput   },
-                  ].map(({ id, label, max, val, set }) => (
-                    <div key={id} className="flex flex-col gap-1">
-                      <label htmlFor={id} className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
-                        {label} <span className="text-slate-500 dark:text-slate-600">(max {max})</span>
-                      </label>
+            {/* ── Quick Estimate input ── */}
+            <AnimatePresence initial={false}>
+              {!isAdvancedMode && (
+                <motion.div
+                  key="quick"
+                  initial={{ opacity: 0, height: 0 }}
+                  animate={{ opacity: 1, height: "auto" }}
+                  exit={{ opacity: 0, height: 0 }}
+                  transition={{ duration: 0.3, ease: "easeInOut" }}
+                  style={{ overflow: "hidden" }}
+                >
+                  <div className="pb-4">
+                    <label htmlFor="score-input" className="block text-[10px] font-bold uppercase tracking-[0.18em] text-slate-500 mb-3">
+                      Your NEET Score (0 – 720)
+                    </label>
+                    <div className="relative group/input">
+                      <div className="absolute inset-0 rounded-xl bg-emerald-500/20 opacity-0 blur-md transition-opacity duration-300 group-focus-within/input:opacity-100 pointer-events-none" />
                       <input
-                        id={id}
+                        id="score-input"
                         type="number"
                         min={0}
-                        max={max}
-                        value={val}
-                        onChange={(e) => {
-                          set(e.target.value);
-                          // Auto-update total score as the sum of the three fields
-                          const bio  = id === "bio-input"  ? parseInt(e.target.value, 10) || 0 : parseInt(biologyScoreInput,   10) || 0;
-                          const chem = id === "chem-input" ? parseInt(e.target.value, 10) || 0 : parseInt(chemistryScoreInput, 10) || 0;
-                          const phy  = id === "phy-input"  ? parseInt(e.target.value, 10) || 0 : parseInt(physicsScoreInput,   10) || 0;
-                          setScore(String(bio + chem + phy));
-                        }}
-                        placeholder="0"
-                        className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2.5 text-base font-semibold text-slate-900 dark:text-slate-50 placeholder-slate-300 dark:placeholder-slate-600 outline-none focus:ring-2 focus:ring-emerald-500/50 transition-all"
+                        max={720}
+                        value={score}
+                        onChange={(e) => setScore(e.target.value)}
+                        onKeyDown={handleKeyDown}
+                        placeholder="e.g. 620"
+                        className="relative w-full rounded-xl border border-white/10 bg-white/[0.04] px-5 py-4 text-2xl font-black text-white tabular-nums placeholder-slate-700 outline-none focus:border-emerald-500/40 focus:bg-white/[0.07] transition-all duration-200"
                       />
+                      {score && isValidScore && (
+                        <div className="absolute right-4 top-1/2 -translate-y-1/2 flex items-center gap-1.5 rounded-full border border-emerald-500/20 bg-emerald-500/10 px-2.5 py-1">
+                          <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                          <span className="text-[10px] font-semibold text-emerald-400">Valid</span>
+                        </div>
+                      )}
                     </div>
-                  ))}
-                </div>
-                {/* Computed total feedback */}
-                <p className="text-xs text-slate-400 dark:text-slate-500">
-                  Total score:{" "}
-                  <span className={`font-semibold tabular-nums ${isValidScore ? "text-emerald-600 dark:text-emerald-400" : "text-rose-500"}`}>
-                    {score || "0"} / 720
-                  </span>
-                  {score && !isValidScore && (
-                    <span className="ml-2 text-rose-500">— exceeds maximum</span>
-                  )}
-                </p>
-              </div>
-            </div>
-          </div>
+                    {score && !isValidScore && (
+                      <p className="mt-2 text-xs text-rose-400 flex items-center gap-1.5">
+                        <span className="h-1 w-1 rounded-full bg-rose-400 shrink-0" />
+                        Score must be between 0 and 720
+                      </p>
+                    )}
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
 
-          {/* ── Predict button ── */}
-          <button
-            onClick={handlePredict}
-            disabled={!isValidScore || isWorking}
-            className="w-full inline-flex h-[52px] items-center justify-center gap-2 rounded-xl bg-emerald-600 px-8 text-sm font-semibold text-white transition-all duration-300 hover:bg-emerald-500 hover:-translate-y-0.5 hover:shadow-[0_0_20px_rgba(16,185,129,0.3)] disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:translate-y-0 disabled:hover:shadow-none"
-          >
-            {loading ? (
-              <><Spinner /> Predicting…</>
-            ) : (
-              "Predict Rank"
-            )}
-          </button>
+            {/* ── Pinpoint Accuracy subject inputs ── */}
+            <AnimatePresence initial={false}>
+              {isAdvancedMode && (
+                <motion.div
+                  key="pinpoint"
+                  initial={{ opacity: 0, height: 0 }}
+                  animate={{ opacity: 1, height: "auto" }}
+                  exit={{ opacity: 0, height: 0 }}
+                  transition={{ duration: 0.3, ease: "easeInOut" }}
+                  style={{ overflow: "hidden" }}
+                >
+                  <div className="pb-4 flex flex-col gap-4">
+                    <label className="block text-[10px] font-bold uppercase tracking-[0.18em] text-slate-500">
+                      Subject-Wise Marks
+                    </label>
+                    <div className="grid grid-cols-3 gap-3">
+                      {[
+                        { id: "bio-input",  label: "Biology",   max: 360, val: biologyScoreInput,   set: setBiologyScoreInput,   color: "emerald" },
+                        { id: "chem-input", label: "Chemistry", max: 180, val: chemistryScoreInput, set: setChemistryScoreInput, color: "cyan"    },
+                        { id: "phy-input",  label: "Physics",   max: 180, val: physicsScoreInput,   set: setPhysicsScoreInput,   color: "violet"  },
+                      ].map(({ id, label, max, val, set, color }) => {
+                        const glow = color === "emerald" ? "focus:border-emerald-500/40" : color === "cyan" ? "focus:border-cyan-500/40" : "focus:border-violet-500/40";
+                        const dot  = color === "emerald" ? "bg-emerald-400" : color === "cyan" ? "bg-cyan-400" : "bg-violet-400";
+                        return (
+                          <div key={id} className="flex flex-col gap-1.5">
+                            <div className="flex items-center gap-1.5">
+                              <span className={`h-1.5 w-1.5 rounded-full ${dot}`} />
+                              <label htmlFor={id} className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                                {label}
+                              </label>
+                              <span className="text-[9px] text-slate-700 ml-auto">/{max}</span>
+                            </div>
+                            <input
+                              id={id}
+                              type="number"
+                              min={0}
+                              max={max}
+                              value={val}
+                              onChange={(e) => {
+                                set(e.target.value);
+                                const bio  = id === "bio-input"  ? parseInt(e.target.value, 10) || 0 : parseInt(biologyScoreInput,   10) || 0;
+                                const chem = id === "chem-input" ? parseInt(e.target.value, 10) || 0 : parseInt(chemistryScoreInput, 10) || 0;
+                                const phy  = id === "phy-input"  ? parseInt(e.target.value, 10) || 0 : parseInt(physicsScoreInput,   10) || 0;
+                                setScore(String(bio + chem + phy));
+                              }}
+                              placeholder="0"
+                              className={`w-full rounded-xl border border-white/10 bg-white/[0.04] px-3 py-3 text-xl font-black text-white tabular-nums placeholder-slate-700 outline-none ${glow} focus:bg-white/[0.07] transition-all duration-200`}
+                            />
+                          </div>
+                        );
+                      })}
+                    </div>
+                    {/* Live total bar */}
+                    <div className="flex items-center justify-between rounded-xl border border-white/[0.06] bg-white/[0.03] px-4 py-2.5">
+                      <span className="text-[10px] font-bold uppercase tracking-widest text-slate-600">Total</span>
+                      <span className={`text-sm font-black tabular-nums ${isValidScore ? "text-emerald-400" : score ? "text-rose-400" : "text-slate-500"}`}>
+                        {score || "0"} <span className="font-normal text-slate-600">/ 720</span>
+                      </span>
+                    </div>
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+
+            {/* ── Predict button ── */}
+            <button
+              onClick={handlePredict}
+              disabled={!isValidScore || isWorking}
+              className="group relative w-full overflow-hidden rounded-xl h-[56px] text-sm font-bold text-slate-950 transition-all duration-300 hover:-translate-y-0.5 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:translate-y-0"
+              style={{
+                background: isValidScore && !isWorking
+                  ? "linear-gradient(135deg, #10b981 0%, #06b6d4 100%)"
+                  : "#1e293b",
+              }}
+            >
+              {/* Animated shine sweep on hover */}
+              <span className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/25 to-transparent transition-transform duration-500 group-hover:translate-x-full" />
+              {/* Glow layer */}
+              {isValidScore && !isWorking && (
+                <span className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-xl shadow-[0_0_40px_rgba(16,185,129,0.6)]" />
+              )}
+              <span className="relative flex items-center justify-center gap-2.5">
+                {loading ? (
+                  <PredictingLoader />
+                ) : (
+                  <>
+                    <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                    </svg>
+                    Calculate My All-India Rank
+                  </>
+                )}
+              </span>
+            </button>
+          </div>
         </div>
 
         {/* Error */}
         {error && (
-          <div className="mb-6 rounded-xl border border-rose-200 dark:border-rose-900 bg-rose-50 dark:bg-rose-950 px-5 py-4 text-sm text-rose-700 dark:text-rose-400">
+          <div className="mb-6 rounded-xl border border-rose-500/20 bg-rose-500/10 px-5 py-4 text-sm text-rose-400 flex items-start gap-3">
+            <svg className="h-4 w-4 shrink-0 mt-0.5 text-rose-400" fill="currentColor" viewBox="0 0 20 20">
+              <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clipRule="evenodd" />
+            </svg>
             {error}
           </div>
         )}
@@ -1366,58 +1427,118 @@ export default function DashboardPage() {
               transition={{ duration: 0.2 }}
               className="space-y-6"
             >
-              {/* ── Hero rank card — slate-900 with emerald glow ────────── */}
-              <motion.div
-                ref={rankCardRef}
-                variants={fadeUp}
-                initial="hidden"
-                animate="visible"
-                custom={0}
-                className="rounded-2xl bg-slate-900 border border-emerald-500/20 p-8 text-white shadow-[0_0_30px_rgba(16,185,129,0.15)]"
-              >
-                <p className="text-xs font-semibold uppercase tracking-widest text-slate-400 mb-2">
-                  Predicted All-India Rank
-                </p>
-                {(() => {
-                  const { display, range } = getRankRange(result.score, result.predicted_rank, isAdvancedMode);
-                  return (
-                    <>
-                      <p className="text-6xl font-bold tabular-nums mb-1 bg-clip-text text-transparent bg-gradient-to-r from-emerald-400 to-teal-600 dark:from-emerald-400 dark:to-cyan-400">
-                        {display}
-                      </p>
-                      <p className="text-xs font-medium text-emerald-400/70 mb-3 tabular-nums">
-                        {range}
-                      </p>
-                    </>
-                  );
-                })()}
-                <p className="text-sm text-slate-300">{getRankLabel(result.predicted_rank)}</p>
+              {/* ── Hero rank card ───────────────────────────────────────── */}
+              {(() => {
+                const { display, range } = getRankRange(result.score, result.predicted_rank, isAdvancedMode);
+                const borderGrad = isAdvancedMode
+                  ? "linear-gradient(135deg, rgba(6,182,212,0.6) 0%, rgba(124,58,237,0.4) 100%)"
+                  : "linear-gradient(135deg, rgba(16,185,129,0.5) 0%, rgba(6,182,212,0.3) 100%)";
+                return (
+                  <motion.div
+                    ref={rankCardRef}
+                    variants={fadeUp}
+                    initial="hidden"
+                    animate="visible"
+                    custom={0}
+                    className="rounded-2xl p-[1px]"
+                    style={{ background: borderGrad }}
+                  >
+                    <div className="rounded-2xl bg-[#0a1628] p-8 relative overflow-hidden">
+                      {/* Background radial glow */}
+                      <div
+                        className="pointer-events-none absolute inset-0 opacity-25"
+                        style={{
+                          background: isAdvancedMode
+                            ? "radial-gradient(ellipse at top left, rgba(124,58,237,0.3) 0%, transparent 70%)"
+                            : "radial-gradient(ellipse at top left, rgba(16,185,129,0.25) 0%, transparent 70%)",
+                        }}
+                      />
 
-                {/* Impossible score educational warning */}
-                {impossibleScoreInfo && (
-                  <div className="mt-5 p-4 bg-amber-500/10 border border-amber-500/20 rounded-lg text-sm text-amber-400/90 text-left leading-relaxed animate-in fade-in slide-in-from-top-2 duration-300">
-                    <strong className="block mb-1.5 text-amber-400 flex items-center gap-2">
-                      <svg className="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 20 20">
-                        <path fillRule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
-                      </svg>
-                      Mathematically Impossible Score
-                    </strong>
-                    Under the NTA +4/−1 marking scheme, a score of {impossibleScoreInfo.original} cannot be achieved.
-                    While grace marks (like 718/719) were briefly awarded in 2024, they were later revoked by the Supreme Court.
-                    <span className="block mt-2 font-medium">
-                      The rank shown above is calculated using the closest valid score:{" "}
-                      <span className="text-amber-300">{impossibleScoreInfo.fallback}</span>.
-                    </span>
-                  </div>
-                )}
+                      <div className="relative">
+                        {/* Mode badge */}
+                        <div className="flex items-center gap-3 mb-5">
+                          <div className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[10px] font-bold uppercase tracking-widest ${
+                            isAdvancedMode
+                              ? "border-cyan-500/30 bg-cyan-500/10 text-cyan-400"
+                              : "border-emerald-500/30 bg-emerald-500/10 text-emerald-400"
+                          }`}>
+                            <span className={`h-1.5 w-1.5 rounded-full animate-pulse ${isAdvancedMode ? "bg-cyan-400" : "bg-emerald-400"}`} />
+                            {isAdvancedMode ? "Pinpoint Accuracy" : "Quick Estimate"}
+                          </div>
+                          <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-slate-600">
+                            Predicted All-India Rank
+                          </p>
+                        </div>
 
-                {conf && (
-                  <div className="mt-5 inline-flex items-center gap-1.5 rounded-full border border-emerald-500/20 bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-400">
-                    <span className={`h-1.5 w-1.5 rounded-full ${conf.dot}`} />
-                    {conf.label}
-                  </div>
-                )}
-              </motion.div>
+                        {/* Rank display */}
+                        <p
+                          className="text-[5.5rem] font-black tabular-nums leading-none mb-2 tracking-tight bg-clip-text text-transparent"
+                          style={{
+                            backgroundImage: isAdvancedMode
+                              ? "linear-gradient(135deg, #22d3ee 0%, #a78bfa 100%)"
+                              : "linear-gradient(135deg, #34d399 0%, #22d3ee 100%)",
+                          }}
+                        >
+                          {display}
+                        </p>
+
+                        {/* Range subtext */}
+                        <p className={`text-xs font-semibold mb-4 tabular-nums ${isAdvancedMode ? "text-cyan-400/60" : "text-emerald-400/60"}`}>
+                          {range}
+                        </p>
+
+                        {/* Rank label */}
+                        <p className="text-base font-medium text-slate-300 mb-6">
+                          {getRankLabel(result.predicted_rank)}
+                        </p>
+
+                        {/* NTA Tie-Breaker badge — only in Pinpoint mode */}
+                        {isAdvancedMode && (
+                          <div className="mb-5 rounded-xl border border-cyan-500/25 bg-cyan-500/8 p-4">
+                            <div className="flex items-center gap-2 mb-2">
+                              <svg className="h-4 w-4 text-cyan-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                                <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                              </svg>
+                              <span className="text-xs font-bold uppercase tracking-wider text-cyan-400">NTA Tie-Breaker Optimized</span>
+                            </div>
+                            <p className="text-[11px] text-slate-400 leading-relaxed">
+                              Your exact Biology ({biologyScoreInput || "–"}), Chemistry ({chemistryScoreInput || "–"}), and Physics ({physicsScoreInput || "–"}) marks were fed directly into the ML model to resolve tie-breaker density at this score level. This prediction is significantly more precise than the Quick Estimate.
+                            </p>
+                          </div>
+                        )}
+
+                        {/* Impossible score warning */}
+                        {impossibleScoreInfo && (
+                          <div className="mb-5 p-4 bg-amber-500/10 border border-amber-500/20 rounded-xl text-sm text-amber-400/90 text-left leading-relaxed">
+                            <strong className="flex items-center gap-2 mb-1.5 text-amber-400">
+                              <svg className="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                                <path fillRule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
+                              </svg>
+                              Mathematically Impossible Score
+                            </strong>
+                            Under NTA +4/−1 marking, a score of {impossibleScoreInfo.original} cannot be achieved. Calculated using closest valid score:{" "}
+                            <span className="font-bold text-amber-300">{impossibleScoreInfo.fallback}</span>.
+                          </div>
+                        )}
+
+                        {/* Confidence badge */}
+                        {conf && (
+                          <div className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs font-bold ${
+                            result.confidence === "high"
+                              ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-400"
+                              : result.confidence === "medium"
+                              ? "border-amber-500/30 bg-amber-500/10 text-amber-400"
+                              : "border-rose-500/30 bg-rose-500/10 text-rose-400"
+                          }`}>
+                            <span className={`h-1.5 w-1.5 rounded-full animate-pulse ${conf.dot}`} />
+                            {conf.label}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  </motion.div>
+                );
+              })()}
 
               {/* ── Stat grid ───────────────────────────────────────────── */}
               <motion.div
@@ -1444,10 +1565,10 @@ export default function DashboardPage() {
                 initial="hidden"
                 animate="visible"
                 custom={2}
-                className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6"
+                className="rounded-2xl border border-white/[0.07] bg-white/[0.04] p-6"
               >
-                <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-50 mb-4">
-                  Counseling outlook
+                <h2 className="text-sm font-semibold text-white mb-4">
+                  Counseling Outlook
                 </h2>
                 <ul className="space-y-3 text-sm text-slate-600 dark:text-slate-400">
                   {result.predicted_rank <= 1_000 && (
@@ -1899,26 +2020,36 @@ export default function DashboardPage() {
           )}
         </AnimatePresence>
 
-        {/* ── Initial empty state — with watermark ────────────────────── */}
+        {/* ── Initial empty state ──────────────────────────────────────── */}
         {!result && !error && !loading && (
-          <div className="relative rounded-2xl border border-dashed border-slate-200 dark:border-slate-800 py-24 text-center overflow-hidden">
+          <div className="relative rounded-2xl border border-dashed border-white/[0.07] py-28 text-center overflow-hidden">
             <img
               src="/assets/medicalsafar-icon.svg"
               alt=""
               aria-hidden="true"
-              className="absolute inset-0 m-auto w-64 h-64 select-none pointer-events-none"
-              style={{ opacity: 0.05 }}
+              className="absolute inset-0 m-auto w-72 h-72 select-none pointer-events-none"
+              style={{ opacity: 0.04 }}
             />
-            <p className="relative text-sm font-medium text-slate-400 dark:text-slate-500">
+            <p className="relative text-sm font-medium text-slate-600">
               Enter your score above and click{" "}
-              <span className="text-emerald-500">Predict Rank</span> to see your
-              rank and matched colleges.
+              <span className="text-emerald-500 font-semibold">Calculate My All-India Rank</span>
+              {" "}to see your results.
             </p>
           </div>
         )}
+
+        {/* ── Transparency Report — always visible below fold ──────────── */}
+        <div className="border-t border-white/[0.04] mt-12">
+          <TransparencyReport />
+        </div>
+
+        {/* ── Tie-Breaker Visualization ────────────────────────────────── */}
+        <div className="border-t border-white/[0.04]">
+          <TieBreakerViz />
+        </div>
       </main>
 
-      <footer className="border-t border-slate-100 dark:border-slate-800 py-5 text-center text-xs text-slate-400 dark:text-slate-600">
+      <footer className="border-t border-white/[0.05] py-5 text-center text-xs text-slate-700">
         © 2026 Medical Safar — predictions are estimates only.
       </footer>
     </div>

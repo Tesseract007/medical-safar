@@ -91,15 +91,15 @@ export default function TransparencyReport() {
         transition={{ duration: 0.5, ease: "easeOut" }}
         className="text-center mb-14"
       >
-        <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-emerald-400 mb-3">
+        <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-emerald-600 dark:text-emerald-400 mb-3">
           Transparency Report
         </p>
-        <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-white mb-3">
+        <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-slate-900 dark:text-white mb-3">
           Why We Are Different
         </h2>
-        <p className="text-slate-400 text-sm max-w-xl mx-auto">
+        <p className="text-slate-500 dark:text-slate-400 text-sm max-w-xl mx-auto">
           A direct, point-by-point comparison of our ML architecture against the interpolation-based
-          "predictors" that still rely on averaging historical tables.
+          &ldquo;predictors&rdquo; that still rely on averaging historical tables.
         </p>
       </motion.div>
 
@@ -110,7 +110,7 @@ export default function TransparencyReport() {
         transition={{ delay: 0.15, duration: 0.4 }}
         className="hidden sm:grid sm:grid-cols-[1fr_2fr_2fr] gap-4 mb-3 px-2"
       >
-        <div /> {/* Category column — no label */}
+        <div />
         <div className="flex items-center gap-2">
           <AlertCircle className="h-3.5 w-3.5 text-amber-500/60 shrink-0" />
           <span className="text-[10px] font-bold uppercase tracking-widest text-amber-500/60">
@@ -118,8 +118,8 @@ export default function TransparencyReport() {
           </span>
         </div>
         <div className="flex items-center gap-2">
-          <Zap className="h-3.5 w-3.5 text-emerald-400 shrink-0" />
-          <span className="text-[10px] font-bold uppercase tracking-widest text-emerald-400">
+          <Zap className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+          <span className="text-[10px] font-bold uppercase tracking-widest text-emerald-600 dark:text-emerald-400">
             Medical Safar AI
           </span>
         </div>
@@ -136,71 +136,71 @@ export default function TransparencyReport() {
             animate={isInView ? "visible" : "hidden"}
           >
             {row.isVerdict ? (
-              /* ── Verdict row — full-width emphasis ── */
+              /* ── Verdict row ── */
               <div
                 className="rounded-2xl p-[1px]"
                 style={{ background: "linear-gradient(135deg, rgba(16,185,129,0.5) 0%, rgba(6,182,212,0.3) 100%)" }}
               >
-                <div className="rounded-2xl bg-[#0a1628] p-1">
+                <div className="rounded-2xl bg-slate-50 dark:bg-[#0a1628] p-1">
                   <div className="grid sm:grid-cols-2 gap-1">
                     {/* Legacy verdict */}
-                    <div className="rounded-xl bg-amber-500/5 border border-amber-500/10 p-5 flex flex-col gap-3 opacity-70">
+                    <div className="rounded-xl bg-amber-50 dark:bg-amber-500/5 border border-amber-200 dark:border-amber-500/10 p-5 flex flex-col gap-3 opacity-75 dark:opacity-70">
                       <div className="flex items-center gap-2.5">
-                        <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-amber-500/20 bg-amber-500/10">
-                          <AlertCircle className="h-4 w-4 text-amber-400" />
+                        <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-amber-300 dark:border-amber-500/20 bg-amber-100 dark:bg-amber-500/10">
+                          <AlertCircle className="h-4 w-4 text-amber-500 dark:text-amber-400" />
                         </div>
                         <div>
-                          <p className="text-[9px] font-bold uppercase tracking-wider text-amber-500/60 mb-0.5">Legacy Predictor Verdict</p>
-                          <p className="text-sm font-bold text-amber-400 line-through decoration-amber-500/40">{row.legacyTitle}</p>
+                          <p className="text-[9px] font-bold uppercase tracking-wider text-amber-500/70 mb-0.5">Legacy Predictor Verdict</p>
+                          <p className="text-sm font-bold text-amber-600 dark:text-amber-400 line-through decoration-amber-400/40">{row.legacyTitle}</p>
                         </div>
                       </div>
-                      <p className="text-xs leading-relaxed text-slate-500">{row.legacyBody}</p>
+                      <p className="text-xs leading-relaxed text-slate-600">{row.legacyBody}</p>
                     </div>
                     {/* MS verdict */}
-                    <div className="rounded-xl bg-emerald-500/8 border border-emerald-500/20 p-5 flex flex-col gap-3 shadow-[0_0_30px_rgba(16,185,129,0.08)]">
+                    <div className="rounded-xl bg-emerald-50 dark:bg-emerald-500/[0.08] border border-emerald-200 dark:border-emerald-500/20 p-5 flex flex-col gap-3 shadow-sm dark:shadow-[0_0_30px_rgba(16,185,129,0.08)]">
                       <div className="flex items-center gap-2.5">
-                        <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-emerald-500/30 bg-emerald-500/15">
-                          <ShieldCheck className="h-4 w-4 text-emerald-400" />
+                        <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-emerald-300 dark:border-emerald-500/30 bg-emerald-100 dark:bg-emerald-500/15">
+                          <ShieldCheck className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
                         </div>
                         <div>
-                          <p className="text-[9px] font-bold uppercase tracking-wider text-emerald-500/60 mb-0.5">Medical Safar Verdict</p>
-                          <p className="text-sm font-black text-emerald-400">{row.msTitle}</p>
+                          <p className="text-[9px] font-bold uppercase tracking-wider text-emerald-600/60 dark:text-emerald-500/60 mb-0.5">Medical Safar Verdict</p>
+                          <p className="text-sm font-black text-emerald-700 dark:text-emerald-400">{row.msTitle}</p>
                         </div>
                       </div>
-                      <p className="text-xs leading-relaxed text-slate-300">{row.msBody}</p>
+                      <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-300">{row.msBody}</p>
                     </div>
                   </div>
                 </div>
               </div>
             ) : (
-              /* ── Standard comparison row ── */
+              /* ── Standard row ── */
               <div className="grid sm:grid-cols-[1fr_2fr_2fr] gap-3 items-stretch">
                 {/* Category label */}
                 <div className="flex sm:flex-col items-center sm:items-start sm:justify-center gap-2 px-1">
-                  <p className="text-[10px] font-black uppercase tracking-wider text-slate-600">{row.category}</p>
-                  <div className="h-px flex-1 sm:hidden bg-white/[0.05]" />
+                  <p className="text-[10px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-600">{row.category}</p>
+                  <div className="h-px flex-1 sm:hidden bg-slate-200 dark:bg-white/[0.05]" />
                 </div>
 
                 {/* Legacy side — muted, amber-tinted */}
-                <div className="rounded-xl border border-amber-500/10 bg-amber-500/5 p-4 flex flex-col gap-2.5 opacity-65 hover:opacity-80 transition-opacity duration-200">
+                <div className="rounded-xl border border-amber-200 dark:border-amber-500/10 bg-amber-50 dark:bg-amber-500/5 p-4 flex flex-col gap-2.5 opacity-70 hover:opacity-90 dark:hover:opacity-80 transition-opacity duration-200">
                   <div className="flex items-center gap-2">
-                    <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-amber-500/15 bg-amber-500/10">
-                      <row.legacyIcon className="h-3.5 w-3.5 text-amber-400/70" />
+                    <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-amber-300 dark:border-amber-500/15 bg-amber-100 dark:bg-amber-500/10">
+                      <row.legacyIcon className="h-3.5 w-3.5 text-amber-500 dark:text-amber-400/70" />
                     </div>
-                    <p className="text-xs font-bold text-amber-400/80 leading-tight">{row.legacyTitle}</p>
+                    <p className="text-xs font-bold text-amber-700 dark:text-amber-400/80 leading-tight">{row.legacyTitle}</p>
                   </div>
-                  <p className="text-[11px] leading-relaxed text-slate-600">{row.legacyBody}</p>
+                  <p className="text-[11px] leading-relaxed text-slate-600 dark:text-slate-600">{row.legacyBody}</p>
                 </div>
 
-                {/* Medical Safar side — glowing, emerald */}
-                <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/[0.06] p-4 flex flex-col gap-2.5 shadow-[0_0_20px_rgba(16,185,129,0.06)]">
+                {/* Medical Safar side */}
+                <div className="rounded-xl border border-emerald-200 dark:border-emerald-500/20 bg-emerald-50 dark:bg-emerald-500/[0.06] p-4 flex flex-col gap-2.5 shadow-sm dark:shadow-[0_0_20px_rgba(16,185,129,0.06)]">
                   <div className="flex items-center gap-2">
-                    <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-emerald-500/30 bg-emerald-500/15">
-                      <row.msIcon className="h-3.5 w-3.5 text-emerald-400" />
+                    <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-emerald-300 dark:border-emerald-500/30 bg-emerald-100 dark:bg-emerald-500/15">
+                      <row.msIcon className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
                     </div>
-                    <p className="text-xs font-black text-emerald-300 leading-tight">{row.msTitle}</p>
+                    <p className="text-xs font-black text-emerald-700 dark:text-emerald-300 leading-tight">{row.msTitle}</p>
                   </div>
-                  <p className="text-[11px] leading-relaxed text-slate-300">{row.msBody}</p>
+                  <p className="text-[11px] leading-relaxed text-slate-600 dark:text-slate-300">{row.msBody}</p>
                 </div>
               </div>
             )}
@@ -213,7 +213,7 @@ export default function TransparencyReport() {
         initial={{ opacity: 0 }}
         animate={isInView ? { opacity: 1 } : {}}
         transition={{ delay: rows.length * 0.1 + 0.2, duration: 0.4 }}
-        className="mt-8 text-center text-[11px] text-slate-600"
+        className="mt-8 text-center text-[11px] text-slate-400 dark:text-slate-600"
       >
         All architecture details above are verifiable in our open-source training pipeline.
         <span className="mx-2 opacity-40">·</span>

@@ -2,10 +2,11 @@
 
 import { useState, useMemo, useRef, useEffect } from "react";
 import Link from "next/link";
-import { Download, Sun, Moon, LogOut, Bookmark, TrendingUp, Lock, Repeat, MessageCircle, Sparkles } from "lucide-react";
+import { Download, LogOut, Bookmark, TrendingUp, Lock, Repeat, MessageCircle, Sparkles } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useSession, signIn, signOut } from "next-auth/react";
 import OnboardingModal from "@/components/OnboardingModal";
+import PremiumThemeToggle from "@/components/landing/PremiumThemeToggle";
 import ChoiceCanvas, { ShortlistCollege } from "@/components/ChoiceCanvas";
 import TrendChart, { generateMockTrend } from "@/components/TrendChart";
 import CipherBadge from "@/components/CipherBadge";
@@ -371,12 +372,12 @@ function PredictingLoader() {
 
 function StatCard({ label, value, sub }: { label: string; value: string; sub?: string }) {
   return (
-    <div className="rounded-2xl border border-white/[0.07] bg-white/[0.04] p-5">
-      <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-slate-500 mb-1">
+    <div className="rounded-2xl border border-slate-200 dark:border-white/[0.07] bg-white dark:bg-white/[0.04] shadow-sm dark:shadow-none p-5">
+      <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-slate-400 dark:text-slate-500 mb-1">
         {label}
       </p>
-      <p className="text-2xl font-black text-white tabular-nums">{value}</p>
-      {sub && <p className="mt-1 text-[11px] text-slate-500">{sub}</p>}
+      <p className="text-2xl font-black text-slate-900 dark:text-white tabular-nums">{value}</p>
+      {sub && <p className="mt-1 text-[11px] text-slate-400 dark:text-slate-500">{sub}</p>}
     </div>
   );
 }
@@ -495,7 +496,7 @@ function CollegeRow({
                 transition={{ duration: 0.28, ease: [0.25, 0.1, 0.25, 1] }}
                 className="overflow-hidden"
               >
-                <div className="px-4 py-4 bg-slate-900/60 dark:bg-slate-950/80 border-b border-slate-100 dark:border-slate-800">
+                <div className="px-4 py-4 bg-slate-100/80 dark:bg-slate-900/60 border-b border-slate-100 dark:border-slate-800">
                   <TrendChart
                     collegeName={college?.name ?? "College"}
                     data={trendData}
@@ -547,42 +548,6 @@ function CollegesEmptyState({ filtered }: { filtered: boolean }) {
           ? "Try selecting a different category from the dropdown above."
           : "Seed the database or try a different score."}
       </p>
-    </div>
-  );
-}
-
-// ---------------------------------------------------------------------------
-// Theme toggle
-// ---------------------------------------------------------------------------
-
-function ThemeToggle({
-  isDark,
-  onToggle,
-}: {
-  isDark: boolean;
-  onToggle: () => void;
-}) {
-  return (
-    <div className="flex items-center gap-2">
-      {isDark ? (
-        <Sun className="h-3.5 w-3.5 text-amber-400" />
-      ) : (
-        <Moon className="h-3.5 w-3.5 text-slate-600" />
-      )}
-      {/*
-        Track IS the button. Math:
-          h-6 (24px) - border-2×2 = 20px inner height — thumb h-5 (20px) fits exactly.
-          w-11 (44px) - border-2×2 = 40px inner width — translate-x-5 (20px) lands thumb flush right.
-      */}
-      <button
-        onClick={onToggle}
-        role="switch"
-        aria-checked={isDark}
-        title={isDark ? "Switch to light mode" : "Switch to dark mode"}
-        className="relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent bg-slate-200 dark:bg-emerald-500 transition-colors duration-200 ease-in-out focus:outline-none"
-      >
-        <span className="pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out translate-x-0 dark:translate-x-5" />
-      </button>
     </div>
   );
 }
@@ -708,13 +673,7 @@ function NavbarAuth() {
   );
 }
 
-function Navbar({
-  isDark,
-  onToggleTheme,
-}: {
-  isDark: boolean;
-  onToggleTheme: () => void;
-}) {
+function Navbar() {
   // Read tier + role directly from the extended NextAuth session
   const { data: session } = useSession();
   const isWhiteCoat = session?.user?.tier === "White Coat";
@@ -755,7 +714,7 @@ function Navbar({
               Admin CRM
             </Link>
           )}
-          <ThemeToggle isDark={isDark} onToggle={onToggleTheme} />
+          <PremiumThemeToggle />
           <NavbarAuth />
           {/* Dashboard pill — hidden below md to prevent overflow on small screens */}
           <span className="hidden md:inline-flex rounded-full border border-emerald-200 dark:border-emerald-500/30 bg-emerald-50 dark:bg-emerald-500/10 px-3 py-0.5 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
@@ -783,7 +742,6 @@ export default function DashboardPage() {
   const [pdfLoading, setPdfLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [collegesError, setCollegesError] = useState<string | null>(null);
-  const [isDark, setIsDark] = useState(false);
 
   // Onboarding modal state
   const [showOnboarding, setShowOnboarding] = useState(false);
@@ -819,11 +777,6 @@ export default function DashboardPage() {
   const outlookRef = useRef<HTMLDivElement>(null);
   const collegesTableRef = useRef<HTMLDivElement>(null);
 
-  // Sync theme with HTML class on mount
-  useEffect(() => {
-    const hasDark = document.documentElement.classList.contains("dark");
-    setIsDark(hasDark);
-  }, []);
 
   // Fetch the HMAC bearer token first — profile and shortlist effects depend on it.
   // This runs once per session and refreshes every 14 minutes (token TTL is 15m).
@@ -1008,15 +961,6 @@ export default function DashboardPage() {
     [shortlist]
   );
 
-  function toggleTheme() {
-    const next = !isDark;
-    setIsDark(next);
-    document.documentElement.classList.toggle("dark", next);
-    try {
-      localStorage.setItem("ms-theme", next ? "dark" : "light");
-    } catch {}
-  }
-
   const numericScore = parseInt(score, 10);
   const isValidScore = !isNaN(numericScore) && numericScore >= 0 && numericScore <= 720;
 
@@ -1199,7 +1143,7 @@ export default function DashboardPage() {
   const isWorking = loading || collegesLoading;
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#030712] font-sans text-white">
+    <div className="min-h-screen flex flex-col bg-[var(--background)] font-sans text-[var(--foreground)] transition-colors duration-300">
       {/* Onboarding modal — rendered via AnimatePresence for smooth exit */}
       <AnimatePresence>
         {showOnboarding && session?.user?.email && (
@@ -1213,16 +1157,16 @@ export default function DashboardPage() {
         )}
       </AnimatePresence>
 
-      <Navbar isDark={isDark} onToggleTheme={toggleTheme} />
+      <Navbar />
 
       <main className="mx-auto w-full max-w-5xl flex-1 px-4 md:px-8 py-12">
         {/* Page heading */}
         <div className="mb-10">
-          <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-emerald-400 mb-2">AI Engine</p>
-          <h1 className="text-4xl font-bold tracking-tight text-white leading-tight">
+          <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-emerald-600 dark:text-emerald-400 mb-2">AI Engine</p>
+          <h1 className="text-4xl font-bold tracking-tight text-slate-900 dark:text-white leading-tight">
             NEET Rank Predictor
           </h1>
-          <p className="mt-2 text-sm text-slate-400 max-w-lg">
+          <p className="mt-2 text-sm text-slate-500 dark:text-slate-400 max-w-lg">
             ML-powered prediction anchored to real NTA data · Index-based rank compression · Tie-breaker aware
           </p>
         </div>
@@ -1232,10 +1176,10 @@ export default function DashboardPage() {
           className="rounded-2xl p-[1px] mb-6"
           style={{ background: "linear-gradient(135deg, rgba(16,185,129,0.35) 0%, rgba(6,182,212,0.15) 50%, rgba(124,58,237,0.2) 100%)" }}
         >
-          <div className="rounded-2xl bg-[#0c1122] p-6">
+          <div className="rounded-2xl bg-white dark:bg-[#0c1122] p-6">
 
             {/* ── Segmented tabs ── */}
-            <div className="flex w-full rounded-full bg-white/[0.05] border border-white/[0.07] p-1 mb-7">
+            <div className="flex w-full rounded-full bg-slate-100 dark:bg-white/[0.05] border border-slate-200 dark:border-white/[0.07] p-1 mb-7">
               {[
                 { label: "Quick Estimate",    value: false, hint: "Total score only" },
                 { label: "Pinpoint Accuracy", value: true,  hint: "Subject-wise · Tie-breaker" },
@@ -1250,13 +1194,13 @@ export default function DashboardPage() {
                   className={`group flex-1 flex flex-col items-center rounded-full py-2.5 px-4 transition-all duration-250 ${
                     isAdvancedMode === value
                       ? "bg-emerald-500/15 border border-emerald-500/30 shadow-[0_0_18px_rgba(16,185,129,0.12)]"
-                      : "hover:bg-white/[0.04] border border-transparent"
+                      : "hover:bg-slate-200/50 dark:hover:bg-white/[0.04] border border-transparent"
                   }`}
                 >
-                  <span className={`text-xs font-bold transition-colors duration-200 ${isAdvancedMode === value ? "text-emerald-400" : "text-slate-500 group-hover:text-slate-300"}`}>
+                  <span className={`text-xs font-bold transition-colors duration-200 ${isAdvancedMode === value ? "text-emerald-600 dark:text-emerald-400" : "text-slate-500 group-hover:text-slate-700 dark:group-hover:text-slate-300"}`}>
                     {label}
                   </span>
-                  <span className={`text-[10px] mt-0.5 transition-colors duration-200 ${isAdvancedMode === value ? "text-emerald-500/60" : "text-slate-600 group-hover:text-slate-500"}`}>
+                  <span className={`text-[10px] mt-0.5 transition-colors duration-200 ${isAdvancedMode === value ? "text-emerald-600/60 dark:text-emerald-500/60" : "text-slate-400 dark:text-slate-600 group-hover:text-slate-500"}`}>
                     {hint}
                   </span>
                 </button>
@@ -1275,7 +1219,7 @@ export default function DashboardPage() {
                   style={{ overflow: "hidden" }}
                 >
                   <div className="pb-4">
-                    <label htmlFor="score-input" className="block text-[10px] font-bold uppercase tracking-[0.18em] text-slate-500 mb-3">
+                    <label htmlFor="score-input" className="block text-[10px] font-bold uppercase tracking-[0.18em] text-slate-400 dark:text-slate-500 mb-3">
                       Your NEET Score (0 – 720)
                     </label>
                     <div className="relative group/input">
@@ -1289,7 +1233,7 @@ export default function DashboardPage() {
                         onChange={(e) => setScore(e.target.value)}
                         onKeyDown={handleKeyDown}
                         placeholder="e.g. 620"
-                        className="relative w-full rounded-xl border border-white/10 bg-white/[0.04] px-5 py-4 text-2xl font-black text-white tabular-nums placeholder-slate-700 outline-none focus:border-emerald-500/40 focus:bg-white/[0.07] transition-all duration-200"
+                        className="relative w-full rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/[0.04] px-5 py-4 text-2xl font-black text-slate-900 dark:text-white tabular-nums placeholder-slate-300 dark:placeholder-slate-700 outline-none focus:border-emerald-500/50 dark:focus:border-emerald-500/40 focus:bg-white dark:focus:bg-white/[0.07] focus:shadow-[0_0_0_3px_rgba(16,185,129,0.12)] transition-all duration-200"
                       />
                       {score && isValidScore && (
                         <div className="absolute right-4 top-1/2 -translate-y-1/2 flex items-center gap-1.5 rounded-full border border-emerald-500/20 bg-emerald-500/10 px-2.5 py-1">
@@ -1321,7 +1265,7 @@ export default function DashboardPage() {
                   style={{ overflow: "hidden" }}
                 >
                   <div className="pb-4 flex flex-col gap-4">
-                    <label className="block text-[10px] font-bold uppercase tracking-[0.18em] text-slate-500">
+                    <label className="block text-[10px] font-bold uppercase tracking-[0.18em] text-slate-400 dark:text-slate-500">
                       Subject-Wise Marks
                     </label>
                     <div className="grid grid-cols-3 gap-3">
@@ -1336,10 +1280,10 @@ export default function DashboardPage() {
                           <div key={id} className="flex flex-col gap-1.5">
                             <div className="flex items-center gap-1.5">
                               <span className={`h-1.5 w-1.5 rounded-full ${dot}`} />
-                              <label htmlFor={id} className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                              <label htmlFor={id} className="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
                                 {label}
                               </label>
-                              <span className="text-[9px] text-slate-700 ml-auto">/{max}</span>
+                              <span className="text-[9px] text-slate-400 dark:text-slate-700 ml-auto">/{max}</span>
                             </div>
                             <input
                               id={id}
@@ -1355,17 +1299,17 @@ export default function DashboardPage() {
                                 setScore(String(bio + chem + phy));
                               }}
                               placeholder="0"
-                              className={`w-full rounded-xl border border-white/10 bg-white/[0.04] px-3 py-3 text-xl font-black text-white tabular-nums placeholder-slate-700 outline-none ${glow} focus:bg-white/[0.07] transition-all duration-200`}
+                              className={`w-full rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/[0.04] px-3 py-3 text-xl font-black text-slate-900 dark:text-white tabular-nums placeholder-slate-300 dark:placeholder-slate-700 outline-none ${glow} focus:bg-white dark:focus:bg-white/[0.07] focus:shadow-[0_0_0_3px_rgba(16,185,129,0.1)] transition-all duration-200`}
                             />
                           </div>
                         );
                       })}
                     </div>
                     {/* Live total bar */}
-                    <div className="flex items-center justify-between rounded-xl border border-white/[0.06] bg-white/[0.03] px-4 py-2.5">
-                      <span className="text-[10px] font-bold uppercase tracking-widest text-slate-600">Total</span>
-                      <span className={`text-sm font-black tabular-nums ${isValidScore ? "text-emerald-400" : score ? "text-rose-400" : "text-slate-500"}`}>
-                        {score || "0"} <span className="font-normal text-slate-600">/ 720</span>
+                    <div className="flex items-center justify-between rounded-xl border border-slate-200 dark:border-white/[0.06] bg-slate-50 dark:bg-white/[0.03] px-4 py-2.5">
+                      <span className="text-[10px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-600">Total</span>
+                      <span className={`text-sm font-black tabular-nums ${isValidScore ? "text-emerald-600 dark:text-emerald-400" : score ? "text-rose-500 dark:text-rose-400" : "text-slate-400 dark:text-slate-500"}`}>
+                        {score || "0"} <span className="font-normal text-slate-400 dark:text-slate-600">/ 720</span>
                       </span>
                     </div>
                   </div>
@@ -1381,7 +1325,7 @@ export default function DashboardPage() {
               style={{
                 background: isValidScore && !isWorking
                   ? "linear-gradient(135deg, #10b981 0%, #06b6d4 100%)"
-                  : "#1e293b",
+                  : "var(--surface-elevated, #e2e8f0)",
               }}
             >
               {/* Animated shine sweep on hover */}
@@ -1443,14 +1387,15 @@ export default function DashboardPage() {
                     className="rounded-2xl p-[1px]"
                     style={{ background: borderGrad }}
                   >
-                    <div className="rounded-2xl bg-[#0a1628] p-8 relative overflow-hidden">
-                      {/* Background radial glow */}
+                    {/* Card surface — elegant frosted white in light, deep navy in dark */}
+                    <div className="rounded-2xl bg-white dark:bg-[#0a1628] p-8 relative overflow-hidden shadow-[0_4px_32px_rgba(15,23,42,0.08)] dark:shadow-none">
+                      {/* Background radial glow — adapted per mode */}
                       <div
-                        className="pointer-events-none absolute inset-0 opacity-25"
+                        className="pointer-events-none absolute inset-0 opacity-25 dark:opacity-25"
                         style={{
                           background: isAdvancedMode
-                            ? "radial-gradient(ellipse at top left, rgba(124,58,237,0.3) 0%, transparent 70%)"
-                            : "radial-gradient(ellipse at top left, rgba(16,185,129,0.25) 0%, transparent 70%)",
+                            ? "radial-gradient(ellipse at top left, rgba(6,182,212,0.18) 0%, transparent 70%)"
+                            : "radial-gradient(ellipse at top left, rgba(16,185,129,0.14) 0%, transparent 70%)",
                         }}
                       />
 
@@ -1459,49 +1404,49 @@ export default function DashboardPage() {
                         <div className="flex items-center gap-3 mb-5">
                           <div className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[10px] font-bold uppercase tracking-widest ${
                             isAdvancedMode
-                              ? "border-cyan-500/30 bg-cyan-500/10 text-cyan-400"
-                              : "border-emerald-500/30 bg-emerald-500/10 text-emerald-400"
+                              ? "border-cyan-500/30 bg-cyan-500/10 text-cyan-600 dark:text-cyan-400"
+                              : "border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
                           }`}>
-                            <span className={`h-1.5 w-1.5 rounded-full animate-pulse ${isAdvancedMode ? "bg-cyan-400" : "bg-emerald-400"}`} />
+                            <span className={`h-1.5 w-1.5 rounded-full animate-pulse ${isAdvancedMode ? "bg-cyan-500" : "bg-emerald-500"}`} />
                             {isAdvancedMode ? "Pinpoint Accuracy" : "Quick Estimate"}
                           </div>
-                          <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-slate-600">
+                          <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-slate-400 dark:text-slate-600">
                             Predicted All-India Rank
                           </p>
                         </div>
 
-                        {/* Rank display */}
+                        {/* Rank display — gradient text is vivid on both surfaces */}
                         <p
                           className="text-[5.5rem] font-black tabular-nums leading-none mb-2 tracking-tight bg-clip-text text-transparent"
                           style={{
                             backgroundImage: isAdvancedMode
-                              ? "linear-gradient(135deg, #22d3ee 0%, #a78bfa 100%)"
-                              : "linear-gradient(135deg, #34d399 0%, #22d3ee 100%)",
+                              ? "linear-gradient(135deg, #0891b2 0%, #7c3aed 100%)"
+                              : "linear-gradient(135deg, #059669 0%, #0891b2 100%)",
                           }}
                         >
                           {display}
                         </p>
 
                         {/* Range subtext */}
-                        <p className={`text-xs font-semibold mb-4 tabular-nums ${isAdvancedMode ? "text-cyan-400/60" : "text-emerald-400/60"}`}>
+                        <p className={`text-xs font-semibold mb-4 tabular-nums ${isAdvancedMode ? "text-cyan-600/70 dark:text-cyan-400/60" : "text-emerald-600/70 dark:text-emerald-400/60"}`}>
                           {range}
                         </p>
 
                         {/* Rank label */}
-                        <p className="text-base font-medium text-slate-300 mb-6">
+                        <p className="text-base font-medium text-slate-500 dark:text-slate-300 mb-6">
                           {getRankLabel(result.predicted_rank)}
                         </p>
 
                         {/* NTA Tie-Breaker badge — only in Pinpoint mode */}
                         {isAdvancedMode && (
-                          <div className="mb-5 rounded-xl border border-cyan-500/25 bg-cyan-500/8 p-4">
+                          <div className="mb-5 rounded-xl border border-cyan-500/25 bg-cyan-50 dark:bg-cyan-500/[0.08] p-4">
                             <div className="flex items-center gap-2 mb-2">
-                              <svg className="h-4 w-4 text-cyan-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                              <svg className="h-4 w-4 text-cyan-600 dark:text-cyan-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                                 <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
                               </svg>
-                              <span className="text-xs font-bold uppercase tracking-wider text-cyan-400">NTA Tie-Breaker Optimized</span>
+                              <span className="text-xs font-bold uppercase tracking-wider text-cyan-700 dark:text-cyan-400">NTA Tie-Breaker Optimized</span>
                             </div>
-                            <p className="text-[11px] text-slate-400 leading-relaxed">
+                            <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
                               Your exact Biology ({biologyScoreInput || "–"}), Chemistry ({chemistryScoreInput || "–"}), and Physics ({physicsScoreInput || "–"}) marks were fed directly into the ML model to resolve tie-breaker density at this score level. This prediction is significantly more precise than the Quick Estimate.
                             </p>
                           </div>
@@ -1509,15 +1454,15 @@ export default function DashboardPage() {
 
                         {/* Impossible score warning */}
                         {impossibleScoreInfo && (
-                          <div className="mb-5 p-4 bg-amber-500/10 border border-amber-500/20 rounded-xl text-sm text-amber-400/90 text-left leading-relaxed">
-                            <strong className="flex items-center gap-2 mb-1.5 text-amber-400">
+                          <div className="mb-5 p-4 bg-amber-50 dark:bg-amber-500/10 border border-amber-300 dark:border-amber-500/20 rounded-xl text-sm text-amber-700 dark:text-amber-400/90 text-left leading-relaxed">
+                            <strong className="flex items-center gap-2 mb-1.5 text-amber-700 dark:text-amber-400">
                               <svg className="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 20 20">
                                 <path fillRule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
                               </svg>
                               Mathematically Impossible Score
                             </strong>
                             Under NTA +4/−1 marking, a score of {impossibleScoreInfo.original} cannot be achieved. Calculated using closest valid score:{" "}
-                            <span className="font-bold text-amber-300">{impossibleScoreInfo.fallback}</span>.
+                            <span className="font-bold text-amber-800 dark:text-amber-300">{impossibleScoreInfo.fallback}</span>.
                           </div>
                         )}
 
@@ -1525,10 +1470,10 @@ export default function DashboardPage() {
                         {conf && (
                           <div className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs font-bold ${
                             result.confidence === "high"
-                              ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-400"
+                              ? "border-emerald-400/40 bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"
                               : result.confidence === "medium"
-                              ? "border-amber-500/30 bg-amber-500/10 text-amber-400"
-                              : "border-rose-500/30 bg-rose-500/10 text-rose-400"
+                              ? "border-amber-400/40 bg-amber-50 dark:bg-amber-500/10 text-amber-700 dark:text-amber-400"
+                              : "border-rose-400/40 bg-rose-50 dark:bg-rose-500/10 text-rose-700 dark:text-rose-400"
                           }`}>
                             <span className={`h-1.5 w-1.5 rounded-full animate-pulse ${conf.dot}`} />
                             {conf.label}
@@ -1565,12 +1510,12 @@ export default function DashboardPage() {
                 initial="hidden"
                 animate="visible"
                 custom={2}
-                className="rounded-2xl border border-white/[0.07] bg-white/[0.04] p-6"
+                className="rounded-2xl border border-slate-200 dark:border-white/[0.07] bg-white dark:bg-white/[0.04] shadow-sm dark:shadow-none p-6"
               >
-                <h2 className="text-sm font-semibold text-white mb-4">
+                <h2 className="text-sm font-semibold text-slate-900 dark:text-white mb-4">
                   Counseling Outlook
                 </h2>
-                <ul className="space-y-3 text-sm text-slate-600 dark:text-slate-400">
+                <ul className="space-y-3 text-sm text-slate-700 dark:text-slate-400">
                   {result.predicted_rank <= 1_000 && (
                     <li className="flex gap-2">
                       <span className="mt-0.5 h-4 w-4 shrink-0 rounded-full bg-emerald-100 dark:bg-emerald-900 flex items-center justify-center">
@@ -1695,8 +1640,8 @@ export default function DashboardPage() {
 
                 {/* ── Advanced Filter Bar ── */}
                 {colleges.length > 0 && (
-                  <div className="mb-3 flex flex-wrap items-center gap-2 rounded-xl border border-slate-800 bg-slate-900/50 backdrop-blur px-3 py-2.5">
-                    <span className="text-[10px] font-semibold uppercase tracking-widest text-slate-500 mr-1">
+                  <div className="mb-3 flex flex-wrap items-center gap-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-900/50 backdrop-blur px-3 py-2.5">
+                    <span className="text-[10px] font-semibold uppercase tracking-widest text-slate-400 dark:text-slate-500 mr-1">
                       Filter
                     </span>
 
@@ -1709,7 +1654,7 @@ export default function DashboardPage() {
                           className={`rounded-full px-2.5 py-0.5 text-xs font-medium transition-colors ${
                             instituteTypeFilter === t
                               ? "bg-emerald-500 text-white"
-                              : "bg-slate-800 text-slate-400 hover:text-slate-200"
+                              : "bg-slate-200 dark:bg-slate-800 text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
                           }`}
                         >
                           {t}
@@ -1717,7 +1662,7 @@ export default function DashboardPage() {
                       ))}
                     </div>
 
-                    <div className="h-4 w-px bg-slate-700 mx-1 hidden sm:block" />
+                    <div className="h-4 w-px bg-slate-300 dark:bg-slate-700 mx-1 hidden sm:block" />
 
                     {/* State filter */}
                     <div className="flex gap-1">
@@ -1728,7 +1673,7 @@ export default function DashboardPage() {
                           className={`rounded-full px-2.5 py-0.5 text-xs font-medium transition-colors ${
                             stateFilter === s
                               ? "bg-sky-500 text-white"
-                              : "bg-slate-800 text-slate-400 hover:text-slate-200"
+                              : "bg-slate-200 dark:bg-slate-800 text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
                           }`}
                         >
                           {s}
@@ -1736,7 +1681,7 @@ export default function DashboardPage() {
                       ))}
                     </div>
 
-                    <div className="h-4 w-px bg-slate-700 mx-1 hidden sm:block" />
+                    <div className="h-4 w-px bg-slate-300 dark:bg-slate-700 mx-1 hidden sm:block" />
 
                     {/* Fee bracket */}
                     <div className="flex gap-1 flex-wrap">
@@ -1747,7 +1692,7 @@ export default function DashboardPage() {
                           className={`rounded-full px-2.5 py-0.5 text-xs font-medium transition-colors ${
                             feeBracketFilter === value
                               ? "bg-amber-500 text-white"
-                              : "bg-slate-800 text-slate-400 hover:text-slate-200"
+                              : "bg-slate-200 dark:bg-slate-800 text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
                           }`}
                         >
                           {label}
@@ -1807,22 +1752,22 @@ export default function DashboardPage() {
                       <thead>
                         <tr className="border-b border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50">
                           <th className="py-2.5 pl-3 pr-1 w-8" aria-label="Shortlist" />
-                          <th className="py-2.5 pl-1 pr-4 text-xs font-semibold uppercase tracking-wider text-slate-400">
+                          <th className="py-2.5 pl-1 pr-4 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                             College
                           </th>
-                          <th className="py-2.5 px-4 text-xs font-semibold uppercase tracking-wider text-slate-400 hidden sm:table-cell">
+                          <th className="py-2.5 px-4 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 hidden sm:table-cell">
                             Type
                           </th>
-                          <th className="py-2.5 px-4 text-xs font-semibold uppercase tracking-wider text-slate-400 hidden md:table-cell">
+                          <th className="py-2.5 px-4 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 hidden md:table-cell">
                             Category · Quota
                           </th>
-                          <th className="py-2.5 px-4 text-xs font-semibold uppercase tracking-wider text-slate-400 text-right">
+                          <th className="py-2.5 px-4 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 text-right">
                             Closing Rank
                           </th>
-                          <th className="py-2.5 px-4 text-xs font-semibold uppercase tracking-wider text-slate-400 text-right hidden sm:table-cell">
+                          <th className="py-2.5 px-4 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 text-right hidden sm:table-cell">
                             Fees
                           </th>
-                          <th className="py-2.5 px-3 text-xs font-semibold uppercase tracking-wider text-slate-400 text-right">
+                          <th className="py-2.5 px-3 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 text-right">
                             Chances
                           </th>
                           <th className="py-2.5 pr-3 pl-1 w-8" aria-label="Trend" />
@@ -2049,7 +1994,7 @@ export default function DashboardPage() {
         </div>
       </main>
 
-      <footer className="border-t border-white/[0.05] py-5 text-center text-xs text-slate-700">
+      <footer className="border-t border-slate-200 dark:border-white/[0.05] py-5 text-center text-xs text-slate-400 dark:text-slate-700">
         © 2026 Medical Safar — predictions are estimates only.
       </footer>
     </div>

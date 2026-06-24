@@ -64,7 +64,7 @@ function MessageBubble({ msg }: { msg: Message }) {
         className={`h-7 w-7 shrink-0 rounded-full flex items-center justify-center text-xs font-bold mt-0.5
           ${isUser
             ? "bg-emerald-600 text-white"
-            : "bg-slate-700 border border-emerald-500/30 text-emerald-400"
+            : "bg-slate-100 dark:bg-slate-700 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400"
           }`}
       >
         {isUser ? <User className="h-3.5 w-3.5" /> : <Bot className="h-3.5 w-3.5" />}
@@ -75,7 +75,7 @@ function MessageBubble({ msg }: { msg: Message }) {
         className={`max-w-[80%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed
           ${isUser
             ? "bg-emerald-600 text-white rounded-tr-sm"
-            : "bg-slate-800/80 border border-slate-700 text-slate-200 rounded-tl-sm"
+            : "bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 rounded-tl-sm"
           }`}
       >
         {msg.streaming && msg.content === "" ? (
@@ -230,24 +230,24 @@ export default function AICounselorTerminal({ userEmail, bearerToken }: AICounse
   }
 
   return (
-    <div className="flex flex-col rounded-2xl border border-slate-700 bg-slate-900/50 backdrop-blur-xl overflow-hidden">
+    <div className="flex flex-col rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900/50 backdrop-blur-xl overflow-hidden shadow-sm dark:shadow-none">
       {/* ── Terminal header ─────────────────────────────────────────────── */}
-      <div className="flex items-center gap-3 px-5 py-3.5 border-b border-slate-800 bg-slate-900/80">
-        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-emerald-500/30 bg-emerald-500/10">
-          <Sparkles className="h-4 w-4 text-emerald-400" />
+      <div className="flex items-center gap-3 px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/80">
+        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-emerald-400/40 dark:border-emerald-500/30 bg-emerald-50 dark:bg-emerald-500/10">
+          <Sparkles className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
         </div>
         <div>
-          <p className="text-sm font-semibold text-slate-50">Medical Safar AI Counselor</p>
-          <p className="text-[11px] text-slate-500">RAG-powered · White Coat exclusive</p>
+          <p className="text-sm font-semibold text-slate-900 dark:text-slate-50">Medical Safar AI Counselor</p>
+          <p className="text-[11px] text-slate-400 dark:text-slate-500">RAG-powered · White Coat exclusive</p>
         </div>
         <div className="ml-auto flex items-center gap-1.5">
-          <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
-          <span className="text-[11px] text-emerald-400 font-medium">Online</span>
+          <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 dark:bg-emerald-400 animate-pulse" />
+          <span className="text-[11px] text-emerald-600 dark:text-emerald-400 font-medium">Online</span>
         </div>
       </div>
 
       {/* ── Message history ──────────────────────────────────────────────── */}
-      <div className="flex-1 overflow-y-auto px-5 py-4 space-y-4 max-h-[420px] min-h-[240px]">
+      <div className="flex-1 overflow-y-auto px-5 py-4 space-y-4 max-h-[420px] min-h-[240px] bg-slate-50/50 dark:bg-transparent">
         <AnimatePresence initial={false}>
           {messages.map((msg) => (
             <MessageBubble key={msg.id} msg={msg} />
@@ -263,7 +263,7 @@ export default function AICounselorTerminal({ userEmail, bearerToken }: AICounse
             <button
               key={s}
               onClick={() => sendMessage(s)}
-              className="rounded-full border border-slate-700 bg-slate-800/50 px-3 py-1 text-xs text-slate-400 hover:border-emerald-500/40 hover:text-emerald-400 transition-colors"
+              className="rounded-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/50 px-3 py-1 text-xs text-slate-500 dark:text-slate-400 hover:border-emerald-500/40 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors"
             >
               {s}
             </button>
@@ -272,7 +272,7 @@ export default function AICounselorTerminal({ userEmail, bearerToken }: AICounse
       )}
 
       {/* ── Input bar ───────────────────────────────────────────────────── */}
-      <div className="border-t border-slate-800 px-4 py-3 flex items-end gap-3">
+      <div className="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-transparent px-4 py-3 flex items-end gap-3">
         <textarea
           ref={inputRef}
           value={input}
@@ -281,7 +281,7 @@ export default function AICounselorTerminal({ userEmail, bearerToken }: AICounse
           placeholder="Ask about counseling rounds, colleges, cutoffs…"
           rows={1}
           disabled={isStreaming}
-          className="flex-1 resize-none rounded-xl border border-slate-700 bg-slate-800/60 px-4 py-2.5 text-sm text-slate-100 placeholder-slate-500 outline-none focus:ring-2 focus:ring-emerald-500/40 focus:border-emerald-500/40 transition-all disabled:opacity-50 max-h-32"
+          className="flex-1 resize-none rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 px-4 py-2.5 text-sm text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 outline-none focus:ring-2 focus:ring-emerald-500/40 focus:border-emerald-500/40 transition-all disabled:opacity-50 max-h-32"
           style={{ scrollbarWidth: "none" }}
         />
         <button

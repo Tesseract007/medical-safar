@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import SessionProviderWrapper from "@/components/SessionProviderWrapper";
+import ThemeProviderWrapper from "@/components/ThemeProviderWrapper";
 import FloatingWhatsApp from "@/components/FloatingWhatsApp";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 
@@ -58,20 +59,6 @@ export const metadata: Metadata = {
   },
 };
 
-// Inline script that runs synchronously before first paint to set the dark
-// class on <html> — eliminates flash of unstyled / wrong-theme content.
-const themeInitScript = `
-(function(){
-  try {
-    var s = localStorage.getItem('ms-theme');
-    var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-    if (s === 'dark' || (!s && prefersDark)) {
-      document.documentElement.classList.add('dark');
-    }
-  } catch(e) {}
-})();
-`;
-
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -83,15 +70,19 @@ export default function RootLayout({
       suppressHydrationWarning
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <head>
-        {/* Theme initialisation — must be first in <head> to avoid FOUC */}
-        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
-      </head>
-      <body className="min-h-full flex flex-col bg-white dark:bg-zinc-950">
-        <SessionProviderWrapper>
-          {children}
-          <FloatingWhatsApp />
-        </SessionProviderWrapper>
+      <body className="min-h-full flex flex-col bg-[var(--background)] text-[var(--foreground)]">
+        {/*
+          ThemeProviderWrapper handles:
+          - FOUC prevention (injects its own blocking script)
+          - localStorage persistence via storageKey="ms-theme"
+          - next-themes attribute="class" sets/removes "dark" on <html>
+        */}
+        <ThemeProviderWrapper>
+          <SessionProviderWrapper>
+            {children}
+            <FloatingWhatsApp />
+          </SessionProviderWrapper>
+        </ThemeProviderWrapper>
         <SpeedInsights />
       </body>
     </html>

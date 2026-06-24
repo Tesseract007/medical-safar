@@ -14,6 +14,7 @@ import {
   ArrowRight,
 } from "lucide-react";
 import HeroSection from "@/components/landing/HeroSection";
+import PremiumThemeToggle from "@/components/landing/PremiumThemeToggle";
 
 // ---------------------------------------------------------------------------
 // SEO Metadata
@@ -174,7 +175,8 @@ const colorMap: Record<string, string> = {
 
 export default function HomePage() {
   return (
-    <div className="min-h-screen flex flex-col bg-[#030712] text-white overflow-x-hidden">
+    <div className="min-h-screen flex flex-col bg-[var(--background)] text-[var(--foreground)] overflow-x-hidden transition-colors duration-350"
+      style={{ WebkitFontSmoothing: "antialiased" }}>
 
       {/* JSON-LD */}
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
@@ -198,26 +200,39 @@ export default function HomePage() {
       </div>
 
       {/* ── Navigation ───────────────────────────────────────────────────── */}
-      <header className="sticky top-0 z-20 border-b border-white/[0.06] bg-[#030712]/80 backdrop-blur-xl">
+      <header className="sticky top-0 z-20 border-b border-black/[0.06] dark:border-white/[0.06] bg-[var(--background)]/80 backdrop-blur-xl transition-colors duration-350">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
+          {/* Logo — light version for dark bg, dark version for light bg */}
           <Link href="/" className="flex-shrink-0">
+            <img
+              src="/assets/medicalsafar-logo-dark.svg"
+              alt="Medical Safar"
+              className="h-8 w-auto block dark:hidden"
+            />
             <img
               src="/assets/medicalsafar-logo-light.svg"
               alt="Medical Safar"
-              className="h-8 w-auto"
+              className="h-8 w-auto hidden dark:block"
             />
           </Link>
-          <nav className="hidden sm:flex items-center gap-7 text-sm text-slate-400">
-            <a href="#how-it-works" className="hover:text-white transition-colors">How it works</a>
-            <a href="#features"     className="hover:text-white transition-colors">Features</a>
-            <a href="#faq"          className="hover:text-white transition-colors">FAQ</a>
+
+          <nav className="hidden sm:flex items-center gap-7 text-sm text-slate-500 dark:text-slate-400">
+            <a href="#how-it-works" className="hover:text-emerald-600 dark:hover:text-white transition-colors">How it works</a>
+            <a href="#features"     className="hover:text-emerald-600 dark:hover:text-white transition-colors">Features</a>
+            <a href="#faq"          className="hover:text-emerald-600 dark:hover:text-white transition-colors">FAQ</a>
           </nav>
-          <Link
-            href="/login"
-            className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-sm font-semibold text-slate-200 backdrop-blur-sm transition-all hover:border-emerald-500/30 hover:bg-emerald-500/10 hover:text-emerald-400"
-          >
-            Sign in
-          </Link>
+
+          <div className="flex items-center gap-4">
+            {/* Premium theme toggle */}
+            <PremiumThemeToggle />
+
+            <Link
+              href="/login"
+              className="inline-flex items-center gap-2 rounded-xl border border-black/[0.09] dark:border-white/10 bg-black/[0.04] dark:bg-white/5 px-4 py-2 text-sm font-semibold text-slate-700 dark:text-slate-200 backdrop-blur-sm transition-all hover:border-emerald-500/40 hover:bg-emerald-500/10 hover:text-emerald-600 dark:hover:text-emerald-400"
+            >
+              Sign in
+            </Link>
+          </div>
         </div>
       </header>
 
@@ -229,13 +244,13 @@ export default function HomePage() {
 
         {/* ── Dashboard teaser ───────────────────────────────────────────── */}
         <section className="relative mx-auto w-full max-w-5xl px-6 pb-28">
-          <div className="relative rounded-2xl border border-white/[0.07] bg-[#0c1122]/60 backdrop-blur-xl shadow-2xl overflow-hidden aspect-video flex items-center justify-center">
+          <div className="relative rounded-2xl border border-slate-200 dark:border-white/[0.07] bg-white/70 dark:bg-[#0c1122]/60 backdrop-blur-xl shadow-xl dark:shadow-2xl overflow-hidden aspect-video flex items-center justify-center">
             {/* Browser chrome */}
-            <div className="absolute top-0 inset-x-0 flex items-center gap-2 px-5 py-3 border-b border-white/[0.06] bg-[#0c1122]/80">
+            <div className="absolute top-0 inset-x-0 flex items-center gap-2 px-5 py-3 border-b border-slate-200 dark:border-white/[0.06] bg-white/80 dark:bg-[#0c1122]/80">
               <span className="h-2.5 w-2.5 rounded-full bg-rose-500/60" />
               <span className="h-2.5 w-2.5 rounded-full bg-amber-500/60" />
               <span className="h-2.5 w-2.5 rounded-full bg-emerald-500/60" />
-              <span className="mx-auto rounded-lg border border-white/[0.07] bg-white/5 px-12 py-0.5 text-[10px] text-slate-500 font-mono">
+              <span className="mx-auto rounded-lg border border-slate-200 dark:border-white/[0.07] bg-slate-100 dark:bg-white/5 px-12 py-0.5 text-[10px] text-slate-400 dark:text-slate-500 font-mono">
                 medicalsafar.com/dashboard
               </span>
             </div>
@@ -249,11 +264,11 @@ export default function HomePage() {
         {/* ── How It Works ───────────────────────────────────────────────── */}
         <section id="how-it-works" className="relative mx-auto w-full max-w-6xl px-6 py-28">
           <div className="text-center mb-16">
-            <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-emerald-400 mb-3">The Process</p>
-            <h2 className="text-4xl sm:text-5xl font-bold tracking-tight text-white mb-4">
+            <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-emerald-600 dark:text-emerald-400 mb-3">The Process</p>
+            <h2 className="text-4xl sm:text-5xl font-bold tracking-tight text-slate-900 dark:text-white mb-4">
               How Medical Safar Works
             </h2>
-            <p className="text-slate-400 max-w-xl mx-auto">
+            <p className="text-slate-500 dark:text-slate-400 max-w-xl mx-auto">
               From your NEET score to a personalised ranked shortlist — in under 30 seconds.
             </p>
           </div>
@@ -265,16 +280,16 @@ export default function HomePage() {
             {howItWorks.map(({ step, icon: Icon, title, body }) => (
               <div
                 key={step}
-                className="glass glass-hover rounded-2xl p-8 flex flex-col gap-5"
+                className="glass glass-hover rounded-2xl p-8 flex flex-col gap-5 border border-slate-200 dark:border-transparent shadow-sm dark:shadow-none"
               >
                 <div className="flex items-start gap-4">
                   <span className="text-4xl font-black tabular-nums gradient-text-em-cyan leading-none">{step}</span>
                   <div className="mt-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-emerald-500/20 bg-emerald-500/10">
-                    <Icon className="h-4 w-4 text-emerald-400" strokeWidth={1.6} />
+                    <Icon className="h-4 w-4 text-emerald-500 dark:text-emerald-400" strokeWidth={1.6} />
                   </div>
                 </div>
-                <h3 className="text-base font-semibold text-white leading-snug">{title}</h3>
-                <p className="text-sm leading-relaxed text-slate-400">{body}</p>
+                <h3 className="text-base font-semibold text-slate-900 dark:text-white leading-snug">{title}</h3>
+                <p className="text-sm leading-relaxed text-slate-500 dark:text-slate-400">{body}</p>
               </div>
             ))}
           </div>
@@ -283,8 +298,8 @@ export default function HomePage() {
         {/* ── Feature bento ─────────────────────────────────────────────── */}
         <section id="features" className="relative mx-auto w-full max-w-6xl px-6 py-20">
           <div className="text-center mb-16">
-            <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-cyan-400 mb-3">Platform</p>
-            <h2 className="text-4xl sm:text-5xl font-bold tracking-tight text-white mb-4">
+            <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-cyan-600 dark:text-cyan-400 mb-3">Platform</p>
+            <h2 className="text-4xl sm:text-5xl font-bold tracking-tight text-slate-900 dark:text-white mb-4">
               Everything for NEET Counseling
             </h2>
           </div>
@@ -293,16 +308,15 @@ export default function HomePage() {
             {features.map(({ icon: Icon, title, description, color }) => (
               <div
                 key={title}
-                className="glass glass-hover relative overflow-hidden rounded-2xl p-8 transition-all duration-300 hover:shadow-[0_0_40px_rgba(16,185,129,0.08)]"
+                className="glass glass-hover relative overflow-hidden rounded-2xl p-8 border border-slate-200 dark:border-transparent shadow-sm dark:shadow-none transition-all duration-300 hover:shadow-[0_0_40px_rgba(16,185,129,0.08)]"
               >
-                {/* Corner blob */}
                 <div className="pointer-events-none absolute -top-10 -right-10 h-32 w-32 rounded-full bg-emerald-500/5 blur-2xl" aria-hidden />
 
                 <div className={`mb-5 inline-flex h-10 w-10 items-center justify-center rounded-xl border ${colorMap[color]}`}>
                   <Icon className="h-5 w-5" strokeWidth={1.5} />
                 </div>
-                <h3 className="mb-2 text-sm font-semibold text-white">{title}</h3>
-                <p className="text-sm leading-relaxed text-slate-400">{description}</p>
+                <h3 className="mb-2 text-sm font-semibold text-slate-900 dark:text-white">{title}</h3>
+                <p className="text-sm leading-relaxed text-slate-500 dark:text-slate-400">{description}</p>
               </div>
             ))}
           </div>
@@ -310,24 +324,24 @@ export default function HomePage() {
 
         {/* ── Trust / Why section ────────────────────────────────────────── */}
         <section className="relative mx-auto w-full max-w-6xl px-6 py-20">
-          <div className="glass rounded-2xl overflow-hidden">
-            <div className="px-10 pt-14 pb-10 text-center border-b border-white/[0.06]">
-              <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-violet-400 mb-3">Trust</p>
-              <h2 className="text-4xl font-bold tracking-tight text-white mb-3">
+          <div className="glass rounded-2xl overflow-hidden border border-slate-200 dark:border-transparent shadow-sm dark:shadow-none">
+            <div className="px-10 pt-14 pb-10 text-center border-b border-slate-200 dark:border-white/[0.06]">
+              <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-violet-600 dark:text-violet-400 mb-3">Trust</p>
+              <h2 className="text-4xl font-bold tracking-tight text-slate-900 dark:text-white mb-3">
                 Why Trust Our Predictor?
               </h2>
-              <p className="text-slate-400 max-w-lg mx-auto text-sm">
+              <p className="text-slate-500 dark:text-slate-400 max-w-lg mx-auto text-sm">
                 Thousands of aspirants use Medical Safar to make one of the most important decisions of their lives.
               </p>
             </div>
-            <div className="grid sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-white/[0.05]">
+            <div className="grid sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-slate-200 dark:divide-white/[0.05]">
               {trustPoints.map(({ icon: Icon, title, body }) => (
                 <div key={title} className="flex flex-col gap-4 px-8 py-10">
-                  <div className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-violet-500/20 bg-violet-500/10">
-                    <Icon className="h-5 w-5 text-violet-400" strokeWidth={1.5} />
+                  <div className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-violet-400/30 dark:border-violet-500/20 bg-violet-50 dark:bg-violet-500/10">
+                    <Icon className="h-5 w-5 text-violet-600 dark:text-violet-400" strokeWidth={1.5} />
                   </div>
-                  <h3 className="text-base font-semibold text-white">{title}</h3>
-                  <p className="text-sm leading-relaxed text-slate-400">{body}</p>
+                  <h3 className="text-base font-semibold text-slate-900 dark:text-white">{title}</h3>
+                  <p className="text-sm leading-relaxed text-slate-500 dark:text-slate-400">{body}</p>
                 </div>
               ))}
             </div>
@@ -337,20 +351,20 @@ export default function HomePage() {
         {/* ── FAQ ────────────────────────────────────────────────────────── */}
         <section id="faq" className="relative mx-auto w-full max-w-3xl px-6 py-20">
           <div className="text-center mb-14">
-            <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-slate-500 mb-3">FAQs</p>
-            <h2 className="text-4xl font-bold tracking-tight text-white mb-3">Frequently Asked Questions</h2>
-            <p className="text-slate-400 text-sm">Everything you need to know about NEET rank prediction and counseling.</p>
+            <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-slate-400 dark:text-slate-500 mb-3">FAQs</p>
+            <h2 className="text-4xl font-bold tracking-tight text-slate-900 dark:text-white mb-3">Frequently Asked Questions</h2>
+            <p className="text-slate-500 dark:text-slate-400 text-sm">Everything you need to know about NEET rank prediction and counseling.</p>
           </div>
 
           <div className="space-y-2">
             {faqs.map(({ q, a }, i) => (
-              <details key={i} className="group glass rounded-2xl overflow-hidden">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-6 py-5 text-sm font-semibold text-white hover:text-emerald-400 transition-colors [&::-webkit-details-marker]:hidden">
+              <details key={i} className="group glass rounded-2xl overflow-hidden border border-slate-200 dark:border-transparent shadow-sm dark:shadow-none">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-6 py-5 text-sm font-semibold text-slate-900 dark:text-white hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors [&::-webkit-details-marker]:hidden">
                   <h3 className="text-left">{q}</h3>
-                  <ChevronDown className="h-4 w-4 shrink-0 text-slate-500 transition-transform duration-200 group-open:rotate-180" />
+                  <ChevronDown className="h-4 w-4 shrink-0 text-slate-400 dark:text-slate-500 transition-transform duration-200 group-open:rotate-180" />
                 </summary>
                 <div className="px-6 pb-6 pt-0">
-                  <p className="text-sm leading-relaxed text-slate-400">{a}</p>
+                  <p className="text-sm leading-relaxed text-slate-500 dark:text-slate-400">{a}</p>
                 </div>
               </details>
             ))}
@@ -359,17 +373,17 @@ export default function HomePage() {
 
         {/* ── Bottom CTA ─────────────────────────────────────────────────── */}
         <section className="relative mx-auto w-full max-w-6xl px-6 pb-28 pt-10">
-          <div className="relative overflow-hidden glass rounded-3xl px-10 py-20 text-center">
+          <div className="relative overflow-hidden glass rounded-3xl px-10 py-20 text-center border border-slate-200 dark:border-transparent shadow-sm dark:shadow-none">
             {/* CTA background glow */}
             <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
               <div className="h-64 w-96 rounded-full bg-emerald-500/15 blur-[80px]" />
             </div>
             <div className="relative">
-              <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-emerald-400 mb-4">Get Started — Free</p>
-              <h2 className="text-4xl sm:text-5xl font-bold tracking-tight text-white mb-4">
+              <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-emerald-600 dark:text-emerald-400 mb-4">Get Started — Free</p>
+              <h2 className="text-4xl sm:text-5xl font-bold tracking-tight text-slate-900 dark:text-white mb-4">
                 Ready to Find Your Best College?
               </h2>
-              <p className="mb-10 text-slate-400 max-w-md mx-auto">
+              <p className="mb-10 text-slate-500 dark:text-slate-400 max-w-md mx-auto">
                 Join thousands of NEET aspirants who plan smarter with real, ML-powered data.
               </p>
               <div className="flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
@@ -380,7 +394,7 @@ export default function HomePage() {
                   Start predicting now
                   <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
                 </Link>
-                <div className="flex items-center gap-2 text-xs text-slate-500">
+                <div className="flex items-center gap-2 text-xs text-slate-400 dark:text-slate-500">
                   <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" />
                   No credit card · Sign in with Google
                 </div>
@@ -391,7 +405,7 @@ export default function HomePage() {
       </main>
 
       {/* ── Footer ───────────────────────────────────────────────────────── */}
-      <footer className="relative z-10 border-t border-white/[0.05] py-8 text-center text-xs text-slate-600">
+      <footer className="relative z-10 border-t border-slate-200 dark:border-white/[0.05] py-8 text-center text-xs text-slate-400 dark:text-slate-600">
         © 2026 Medical Safar. All rights reserved.
         <span className="mx-3 opacity-30">·</span>
         <a href="https://www.medicalsafar.com" className="hover:text-slate-400 transition-colors">medicalsafar.com</a>

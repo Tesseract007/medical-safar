@@ -33,8 +33,8 @@
   --background-secondary: #f5f7fc;
   --surface:              #f5f7fc;
   --surface-elevated:     #ffffff;
-  --border:               rgba(15, 23, 42, 0.09);
-  --border-strong:        rgba(15, 23, 42, 0.18);
+  --border:               #d4d9e6;   /* solid colour — used in color-mix() for header glow */
+  --border-strong:        #b8c0d4;
 
   --foreground:           #0f172a;
   --foreground-secondary: #475569;
@@ -56,8 +56,8 @@
   --background-secondary: #0c1122;
   --surface:              #0c1122;
   --surface-elevated:     #111827;
-  --border:               rgba(255, 255, 255, 0.07);
-  --border-strong:        rgba(255, 255, 255, 0.14);
+  --border:               #1e2d4a;   /* solid colour for dark mode header glow */
+  --border-strong:        #2a3d5c;
 
   --foreground:           #f8fafc;
   --foreground-secondary: #94a3b8;
@@ -177,6 +177,67 @@ body {
 .dark .glass-hover:hover {
   background: rgba(16, 24, 50, 0.8);
   border-color: rgba(255, 255, 255, 0.12);
+}
+
+/* ── AI Signal border — conic gradient rotating outline ──────────────────── */
+
+@keyframes ai-signal-spin {
+  from { transform: translate(-50%, -50%) rotate(0deg);   }
+  to   { transform: translate(-50%, -50%) rotate(360deg); }
+}
+
+/* Outer wrapper must be position:relative with overflow:hidden */
+.ai-signal {
+  --signal-duration: 4s;
+  position: relative;
+}
+
+.ai-signal::before {
+  content: "";
+  position: absolute;
+  /* Oversized so the conic gradient covers every corner */
+  width:  200%;
+  height: 200%;
+  top:  50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: conic-gradient(
+    from 0deg,
+    #10b981 0%,      /* emerald */
+    #06b6d4 25%,     /* cyan    */
+    #7c3aed 50%,     /* violet  */
+    #14b8a6 75%,     /* teal    */
+    #10b981 100%     /* close loop */
+  );
+  animation: ai-signal-spin var(--signal-duration) linear infinite;
+  border-radius: inherit;
+  z-index: 0;
+}
+
+/* The card itself sits above the spinning gradient, inset by 1.5px = border width */
+.ai-signal > .ai-signal-inner {
+  position: relative;
+  z-index: 1;
+  /* 1.5px inset — creates the visible border gap */
+  margin: 1.5px;
+  border-radius: calc(1rem - 1.5px); /* 16px outer − 1.5px = keeps curvature tight */
+}
+
+/* ── Active (streaming) state — faster rotation + brighter glow ── */
+.ai-signal-active {
+  --signal-duration: 1.4s;
+}
+
+.ai-signal-active::before {
+  filter: drop-shadow(0 0 10px rgba(16, 185, 129, 0.7))
+          drop-shadow(0 0 22px rgba(6, 182, 212, 0.5));
+}
+
+/* Idle state — subtle ambient glow */
+.ai-signal::before {
+  filter: drop-shadow(0 0 6px rgba(16, 185, 129, 0.4))
+          drop-shadow(0 0 14px rgba(6, 182, 212, 0.25));
+  transition: filter 0.4s ease;
 }
 
 /* ── Scrollbar ────────────────────────────────────────────────────────────── */

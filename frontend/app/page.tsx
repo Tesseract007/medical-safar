@@ -175,7 +175,7 @@ const colorMap: Record<string, string> = {
 
 export default function HomePage() {
   return (
-    <div className="min-h-screen flex flex-col bg-[var(--background)] text-[var(--foreground)] overflow-x-hidden transition-colors duration-350"
+    <div className="min-h-screen flex flex-col bg-[var(--background)] text-[var(--foreground)] transition-colors duration-350"
       style={{ WebkitFontSmoothing: "antialiased" }}>
 
       {/* JSON-LD */}
@@ -200,7 +200,21 @@ export default function HomePage() {
       </div>
 
       {/* ── Navigation ───────────────────────────────────────────────────── */}
-      <header className="sticky top-0 z-20 border-b border-black/[0.06] dark:border-white/[0.06] bg-[var(--background)]/80 backdrop-blur-xl transition-colors duration-350">
+      {/*
+        Fixed header — sticky fails here because the page root had overflow-x-hidden
+        which creates a new scroll container that breaks sticky positioning.
+        We use fixed + a 64px layout spacer below to preserve document flow.
+      */}
+      <header
+        className="fixed top-0 left-0 w-full z-50 backdrop-blur-2xl transition-colors duration-300"
+        style={{
+          background:   "color-mix(in srgb, var(--background) 82%, transparent)",
+          borderBottom: "1px solid color-mix(in srgb, var(--border) 100%, transparent)",
+          boxShadow:    "0 1px 0 0 color-mix(in srgb, var(--accent-emerald) 8%, transparent), 0 4px 20px -4px color-mix(in srgb, var(--background) 60%, transparent)",
+          willChange:   "transform",
+          transform:    "translateZ(0)",
+        }}
+      >
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
           {/* Logo — light version for dark bg, dark version for light bg */}
           <Link href="/" className="flex-shrink-0">
@@ -235,6 +249,10 @@ export default function HomePage() {
           </div>
         </div>
       </header>
+
+      {/* Layout spacer — exactly matches the fixed header height (h-16 = 64px)
+          so the hero content starts below the header, not behind it. */}
+      <div className="h-16 shrink-0" aria-hidden="true" />
 
       {/* ── Main content ─────────────────────────────────────────────────── */}
       <main className="relative z-10 flex flex-1 flex-col">

@@ -680,7 +680,19 @@ function Navbar() {
   const isAdmin = session?.user?.role === "admin";
 
   return (
-    <header className="sticky top-0 z-20 border-b border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-950/80 backdrop-blur-xl">
+    <header
+      className="sticky top-0 z-20 backdrop-blur-2xl transition-colors duration-300"
+      style={{
+        background:
+          "color-mix(in srgb, var(--background) 82%, transparent)",
+        borderBottom:
+          "1px solid color-mix(in srgb, var(--border) 100%, transparent)",
+        boxShadow:
+          "0 1px 0 0 color-mix(in srgb, var(--accent-emerald) 8%, transparent), 0 4px 20px -4px color-mix(in srgb, var(--background) 60%, transparent)",
+        willChange: "transform",
+        transform: "translateZ(0)",
+      }}
+    >
       <div className="mx-auto flex h-16 max-w-5xl w-full items-center justify-between px-4 md:px-8">
         {/* Left side: logo + optional White Coat badge */}
         <div className="flex items-center gap-3">

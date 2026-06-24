@@ -1,8 +1,8 @@
 export default function DashboardLoading() {
   return (
-    <div className="min-h-screen flex flex-col bg-slate-950">
+    <div className="min-h-screen flex flex-col bg-[var(--background)]">
       {/* Navbar shimmer */}
-      <div className="sticky top-0 z-20 h-16 border-b border-slate-800 bg-slate-950/80 backdrop-blur-xl">
+      <div className="sticky top-0 z-20 h-16 border-b border-slate-200 dark:border-slate-800 bg-[var(--background)]/80 backdrop-blur-xl">
         <div className="mx-auto flex h-16 max-w-5xl items-center justify-between px-4 md:px-8">
           <div className="h-8 w-40 rounded-lg bg-slate-800 animate-pulse" />
           <div className="flex items-center gap-3">

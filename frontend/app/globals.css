@@ -82,6 +82,15 @@
 /* ── Base ─────────────────────────────────────────────────────────────────── */
 
 html {
+  /* scroll-behavior intentionally omitted from <html> — global smooth scroll
+   * interferes with history.scrollRestoration = "manual" and causes the
+   * browser to drift away from position (0,0) on reload.
+   * Smooth scrolling for in-page anchors is applied via the .smooth-scroll
+   * utility class on individual containers instead. */
+}
+
+/* Use on containers that should scroll smoothly (e.g. anchor-targeted sections) */
+.smooth-scroll {
   scroll-behavior: smooth;
 }
 
@@ -93,6 +102,11 @@ body {
   -moz-osx-font-smoothing: grayscale;
   /* Smooth theme transition */
   transition: background-color 0.35s ease, color 0.35s ease;
+  /* Prevent async content loading below the viewport from nudging
+   * the scroll position upward (common with session/data fetches). */
+  overflow-anchor: none;
+  /* Stable minimum height so the page never collapses during hydration */
+  min-height: 100dvh;
 }
 
 /* ── Ambient orb animations ───────────────────────────────────────────────── */

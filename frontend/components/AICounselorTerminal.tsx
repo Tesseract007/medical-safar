@@ -109,18 +109,53 @@ export default function AICounselorTerminal({ userEmail, bearerToken }: AICounse
   const [input, setInput] = useState("");
   const [isStreaming, setIsStreaming] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const scrollContainerRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
 
-  // Auto-scroll to bottom whenever messages change
+  // Tracks whether the user has manually scrolled upward inside the chat box
+  const userScrolledUp = useRef(false);
+
+  // Detect manual upward scroll inside the chat container and pause auto-scroll
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+    const container = scrollContainerRef.current;
+    if (!container) return;
+
+    function onScroll() {
+      if (!container) return;
+      const distanceFromBottom =
+        container.scrollHeight - container.scrollTop - container.clientHeight;
+      // If the user is more than 60px above the bottom, they scrolled up intentionally
+      userScrolledUp.current = distanceFromBottom > 60;
+    }
+
+    container.addEventListener("scroll", onScroll, { passive: true });
+    return () => container.removeEventListener("scroll", onScroll);
+  }, []);
+
+  // Scroll the chat container (not the window) to the bottom after each message update.
+  // Aborts silently if the user has scrolled up to read earlier messages.
+  useEffect(() => {
+    if (userScrolledUp.current) return;
+    const container = scrollContainerRef.current;
+    if (!container) return;
+    container.scrollTo({ top: container.scrollHeight, behavior: "smooth" });
   }, [messages]);
+
+  // Resume auto-scroll when the user sends a new message
+  function resumeAutoScroll() {
+    userScrolledUp.current = false;
+    const container = scrollContainerRef.current;
+    if (container) {
+      container.scrollTo({ top: container.scrollHeight, behavior: "smooth" });
+    }
+  }
 
   async function sendMessage(query: string) {
     const trimmed = query.trim();
     if (!trimmed || isStreaming) return;
 
     setInput("");
+    resumeAutoScroll(); // user intentionally sent — snap back to bottom
 
     // Append user message
     const userMsg: Message = {
@@ -246,14 +281,16 @@ export default function AICounselorTerminal({ userEmail, bearerToken }: AICounse
         </div>
       </div>
 
-      {/* ── Message history ──────────────────────────────────────────────── */}
-      <div className="flex-1 overflow-y-auto px-5 py-4 space-y-4 max-h-[420px] min-h-[240px] bg-slate-50/50 dark:bg-transparent">
+      {/* ── Message history — scroll isolated inside this container ───────── */}
+      <div
+        ref={scrollContainerRef}
+        className="flex-1 overflow-y-auto px-5 py-4 space-y-4 max-h-[420px] min-h-[240px] bg-slate-50/50 dark:bg-transparent"
+      >
         <AnimatePresence initial={false}>
           {messages.map((msg) => (
             <MessageBubble key={msg.id} msg={msg} />
           ))}
         </AnimatePresence>
-        <div ref={messagesEndRef} />
       </div>
 
       {/* ── Suggestion chips ─────────────────────────────────────────────── */}

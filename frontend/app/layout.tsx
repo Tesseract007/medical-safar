@@ -72,6 +72,17 @@ export default function RootLayout({
     >
       <body className="min-h-full flex flex-col bg-[var(--background)] text-[var(--foreground)]">
         {/*
+          Scroll-restoration control — runs synchronously before React hydrates.
+          Sets history.scrollRestoration = "manual" so the browser does not
+          attempt to auto-restore a stale cached position, then resets to (0,0).
+          This eliminates the few-pixel drift seen on landing page reloads.
+        */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{if("scrollRestoration"in history){history.scrollRestoration="manual";}window.scrollTo(0,0);}catch(e){}})();`,
+          }}
+        />
+        {/*
           ThemeProviderWrapper handles:
           - FOUC prevention (injects its own blocking script)
           - localStorage persistence via storageKey="ms-theme"

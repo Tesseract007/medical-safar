@@ -772,10 +772,52 @@ export default function DashboardPage() {
   const [userTier, setUserTier] = useState<"Free" | "White Coat">("Free");
   const [checkoutLoading, setCheckoutLoading] = useState(false);
 
-  // Refs for PDF capture
+  // Refs for PDF capture + scroll target
   const rankCardRef = useRef<HTMLDivElement>(null);
   const outlookRef = useRef<HTMLDivElement>(null);
   const collegesTableRef = useRef<HTMLDivElement>(null);
+
+  /** Smoothly scrolls to the rank card after a prediction, aborting
+   *  instantly if the user touches the scroll wheel or swipes. */
+  function scrollToResults() {
+    const target = rankCardRef.current;
+    if (!target) return;
+
+    const targetY = target.getBoundingClientRect().top + window.scrollY - 80; // 80px nav offset
+    const startY = window.scrollY;
+    const distance = targetY - startY;
+    if (Math.abs(distance) < 10) return; // already in view
+
+    const duration = Math.min(600, Math.max(300, Math.abs(distance) * 0.4));
+    let startTime: number | null = null;
+    let aborted = false;
+
+    const abort = () => { aborted = true; };
+    const ABORT_EVENTS = ["wheel", "touchmove", "pointerdown"] as const;
+    ABORT_EVENTS.forEach((ev) => window.addEventListener(ev, abort, { passive: true, once: true }));
+
+    function easeInOutCubic(t: number) {
+      return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    }
+
+    function step(timestamp: number) {
+      if (aborted) {
+        ABORT_EVENTS.forEach((ev) => window.removeEventListener(ev, abort));
+        return;
+      }
+      if (!startTime) startTime = timestamp;
+      const elapsed = timestamp - startTime;
+      const progress = Math.min(elapsed / duration, 1);
+      window.scrollTo(0, startY + distance * easeInOutCubic(progress));
+      if (progress < 1) {
+        requestAnimationFrame(step);
+      } else {
+        ABORT_EVENTS.forEach((ev) => window.removeEventListener(ev, abort));
+      }
+    }
+
+    requestAnimationFrame(step);
+  }
 
 
   // Fetch the HMAC bearer token first — profile and shortlist effects depend on it.
@@ -1106,6 +1148,8 @@ export default function DashboardPage() {
       };
 
       setResult(data);
+      // Defer scroll until React has committed the results DOM to the page
+      requestAnimationFrame(() => requestAnimationFrame(scrollToResults));
       await fetchColleges(data.predicted_rank);
     } catch (err: unknown) {
       setError(

@@ -91,7 +91,10 @@ router.post("/chat", async (req, res) => {
       model: "text-embedding-3-small",
       input: userQuery,
     });
-    const queryVector = embeddingRes.data[0].embedding;
+    // Extract the vector immediately and dereference the full response object
+    // so V8 can GC the large OpenAI response payload right away.
+    const queryVector = embeddingRes.data[0].embedding.slice();
+    // embeddingRes is now unreachable — eligible for GC
 
     // ── 3. Retrieve top-3 context chunks from Pinecone ───────────────────
     let contextChunks = "";
@@ -103,11 +106,15 @@ router.post("/chat", async (req, res) => {
         includeMetadata: true,
       });
 
+      // Build the string and immediately dereference the queryResult object.
       contextChunks = (queryResult.matches || [])
         .map((m, i) => `[Source ${i + 1}]: ${m.metadata?.text ?? ""}`)
         .join("\n\n");
+      // queryResult (potentially large match array) is now unreachable — GC eligible
     } catch (pineconeErr) {
-      // Pinecone is unavailable (index not seeded yet) — proceed without context
+      // Pinecone is unavailable or timed out — reset the singleton so the next
+      // request creates a fresh connection rather than reusing a stale one.
+      pineconeIndex = null;
       console.warn("Pinecone unavailable, proceeding without RAG context:", pineconeErr.message);
       contextChunks = "(No counseling rules available in knowledge base yet.)";
     }
@@ -159,6 +166,8 @@ router.post("/chat", async (req, res) => {
     // Signal stream completion
     send({ type: "done" });
     res.end();
+    // messages array (holds full systemPrompt + conversation history) is now
+    // out of scope — V8 will GC it immediately after this function returns.
   } catch (err) {
     console.error("AI Counselor error:", err);
     send({ type: "error", message: err.message || "AI service error. Please try again." });

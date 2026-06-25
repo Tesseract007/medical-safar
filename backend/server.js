@@ -1,3 +1,17 @@
+// ── Process-level lifecycle guards ───────────────────────────────────────────
+// Must be registered before any other module can throw. These prevent a single
+// unexpected error from taking down the entire server on Render's free tier.
+
+process.on("uncaughtException", (err) => {
+  console.error("[FATAL] Uncaught exception — server will continue:", err.message, err.stack);
+  // Do NOT call process.exit here; let the server stay up for other requests.
+});
+
+process.on("unhandledRejection", (reason) => {
+  console.error("[FATAL] Unhandled promise rejection:", reason);
+  // Same — log and continue rather than crashing.
+});
+
 const express = require("express");
 const cors = require("cors");
 const crypto = require("crypto");
@@ -297,7 +311,8 @@ app.put("/api/user/shortlist/reorder", async (req, res) => {
 });
 
 const PORT = process.env.PORT || 5000;
+const HOST = "0.0.0.0"; // explicit binding so Render's ingress router connects correctly
 
-app.listen(PORT, () => {
-  console.log(`Server running on port ${PORT}`);
+app.listen(PORT, HOST, () => {
+  console.log(`Server running on ${HOST}:${PORT}`);
 });

@@ -179,6 +179,144 @@ body {
   border-color: rgba(255, 255, 255, 0.12);
 }
 
+/* ── Showcase liquid glass border (AI Counselor panel) ───────────────────── */
+
+@keyframes showcase-glass-spin {
+  from { transform: translate(-50%, -50%) rotate(0deg);   }
+  to   { transform: translate(-50%, -50%) rotate(360deg); }
+}
+
+.showcase-liquid-glass {
+  --glass-duration: 5s;
+  position: relative;
+  border-radius: 1rem;
+  overflow: hidden;
+}
+
+.showcase-liquid-glass::before {
+  content: "";
+  position: absolute;
+  width: 200%; height: 200%;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  background: conic-gradient(
+    from 0deg,
+    #10b981 0%,
+    #06b6d4 22%,
+    #14b8a6 40%,
+    #7c3aed 58%,
+    #06b6d4 78%,
+    #10b981 100%
+  );
+  animation: showcase-glass-spin var(--glass-duration) linear infinite;
+  border-radius: inherit;
+  z-index: 0;
+  filter: drop-shadow(0 0 8px rgba(16, 185, 129, 0.45))
+          drop-shadow(0 0 20px rgba(6, 182, 212, 0.30));
+  transition: filter 0.5s ease;
+}
+
+.showcase-liquid-glass-active {
+  --glass-duration: 1.6s;
+}
+
+.showcase-liquid-glass-active::before {
+  filter: drop-shadow(0 0 14px rgba(16, 185, 129, 0.75))
+          drop-shadow(0 0 30px rgba(6, 182, 212, 0.55))
+          drop-shadow(0 0 6px rgba(124, 58, 237, 0.45));
+}
+
+.showcase-liquid-glass-inner {
+  position: relative;
+  z-index: 1;
+  margin: 2px;
+  border-radius: calc(1rem - 2px);
+  background: transparent;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  overflow: hidden;
+}
+
+/* ── Hollow liquid glass border — center is fully transparent ─────────────── */
+/*
+ * Architecture:
+ *   ::before  — the rotating conic gradient ring (hollowed via CSS mask xor)
+ *   ::after   — a soft inward glow that bleeds into the transparent center
+ *   The container itself has no background at all.
+ */
+
+.showcase-hollow-glass {
+  --hollow-duration: 5s;
+  position: relative;
+  border-radius: 1rem;
+  isolation: isolate;
+  /* No overflow:hidden — content extends to edge so border is visible */
+}
+
+.showcase-hollow-glass::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  padding: 3px; /* border thickness */
+  border-radius: inherit;
+  background: conic-gradient(
+    from 0deg,
+    #10b981 0%,
+    #06b6d4 18%,
+    #14b8a6 36%,
+    #7c3aed 54%,
+    #06b6d4 72%,
+    #10b981 100%
+  );
+  animation: showcase-glass-spin var(--hollow-duration) linear infinite;
+
+  /* ── Hollow mask: fill = ring only, center = transparent ── */
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: destination-out;
+  mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+
+  /* Soft bloom glow at idle */
+  filter: drop-shadow(0 0 6px rgba(16, 185, 129, 0.5))
+          drop-shadow(0 0 16px rgba(6, 182, 212, 0.3));
+  transition: filter 0.5s ease;
+  z-index: 0;
+}
+
+/* Inward glow: bleeds 8px into the hollow center */
+.showcase-hollow-glass::after {
+  content: "";
+  position: absolute;
+  inset: 3px; /* matches padding above */
+  border-radius: calc(1rem - 3px);
+  box-shadow:
+    inset 0 0 10px rgba(16, 185, 129, 0.18),
+    inset 0 0 4px  rgba(6, 182, 212, 0.12);
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* ── Active (streaming) state ── */
+.showcase-hollow-glass-active {
+  --hollow-duration: 1.5s;
+}
+
+.showcase-hollow-glass-active::before {
+  filter: drop-shadow(0 0 12px rgba(16, 185, 129, 0.8))
+          drop-shadow(0 0 28px rgba(6, 182, 212, 0.55))
+          drop-shadow(0 0 8px rgba(124, 58, 237, 0.45));
+}
+
+.showcase-hollow-glass-active::after {
+  box-shadow:
+    inset 0 0 18px rgba(16, 185, 129, 0.30),
+    inset 0 0 8px  rgba(6, 182, 212, 0.20);
+}
+
 /* ── Infinite vertical marquee ───────────────────────────────────────────── */
 
 @keyframes marquee-up {

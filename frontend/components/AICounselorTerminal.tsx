@@ -267,7 +267,9 @@ export default function AICounselorTerminal({ userEmail, bearerToken }: AICounse
   return (
     /* ── AI Signal wrapper — conic gradient spinning border ── */
     <div className={`ai-signal rounded-2xl overflow-hidden ${isStreaming ? "ai-signal-active" : ""}`}>
-    <div className="ai-signal-inner flex flex-col bg-white dark:bg-slate-900/50 backdrop-blur-xl overflow-hidden">
+    {/* Solid dark background — prevents the rotating gradient border from
+        bleeding into the chat area. Light mode uses white for same reason. */}
+    <div className="ai-signal-inner flex flex-col bg-white dark:bg-[#0c1122] overflow-hidden">
       {/* ── Terminal header ─────────────────────────────────────────────── */}
       <div className="flex items-center gap-3 px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/80">
         <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-emerald-400/40 dark:border-emerald-500/30 bg-emerald-50 dark:bg-emerald-500/10">

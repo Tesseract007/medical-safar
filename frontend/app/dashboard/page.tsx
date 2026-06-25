@@ -2,7 +2,7 @@
 
 import { useState, useMemo, useRef, useEffect } from "react";
 import Link from "next/link";
-import { Download, LogOut, Bookmark, TrendingUp, Lock, Repeat, MessageCircle, Sparkles } from "lucide-react";
+import { Download, LogOut, Bookmark, TrendingUp, Lock, Repeat, MessageCircle, Sparkles, Info } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useSession, signIn, signOut } from "next-auth/react";
 import OnboardingModal from "@/components/OnboardingModal";
@@ -390,6 +390,7 @@ function CollegeRow({
   isToggling,
   isExpanded,
   onToggleExpand,
+  coachMark,
 }: {
   cutoff: CutoffRecord;
   predictedRank: number;
@@ -398,6 +399,7 @@ function CollegeRow({
   isToggling: boolean;
   isExpanded: boolean;
   onToggleExpand: () => void;
+  coachMark?: "wishlist" | "trend" | null;
 }) {
   const college = cutoff.collegeId;
   const typeBadge =
@@ -411,7 +413,33 @@ function CollegeRow({
     <>
       <tr className={`border-b border-slate-100 dark:border-slate-800 transition-colors duration-100 hover:bg-emerald-50/30 dark:hover:bg-emerald-950/20 cursor-default ${isExpanded ? "bg-emerald-50/20 dark:bg-emerald-950/10" : ""}`}>
         {/* Bookmark */}
-        <td className="py-3.5 pl-3 pr-1 w-8">
+        <td className="py-3.5 pl-3 pr-1 w-8 relative">
+          <AnimatePresence>
+            {coachMark === "wishlist" && (
+              <motion.div
+                initial={{ opacity: 0, scale: 0.6 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.8 }}
+                className="absolute inset-0 flex items-center justify-center pointer-events-none z-10"
+              >
+                {/* Glow ring */}
+                <motion.span
+                  animate={{ scale: [1, 1.5, 1], opacity: [0.8, 0, 0.8] }}
+                  transition={{ duration: 1.4, repeat: Infinity, ease: "easeInOut" }}
+                  className="absolute h-9 w-9 rounded-xl border-2 border-emerald-500 shadow-[0_0_12px_rgba(16,185,129,0.6)]"
+                />
+                {/* Tooltip */}
+                <motion.div
+                  initial={{ opacity: 0, y: 4 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  className="absolute -top-9 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-lg border border-emerald-500/25 bg-emerald-500/10 backdrop-blur-sm px-2.5 py-1 text-[10px] font-semibold text-emerald-600 dark:text-emerald-400 shadow-sm"
+                >
+                  Tap to save to Wishlist
+                  <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 h-2 w-2 rotate-45 border-b border-r border-emerald-500/20 bg-emerald-500/10" />
+                </motion.div>
+              </motion.div>
+            )}
+          </AnimatePresence>
           <button
             onClick={() => onToggleShortlist(college?._id)}
             disabled={isToggling}
@@ -469,7 +497,35 @@ function CollegeRow({
         </td>
 
         {/* Trend toggle */}
-        <td className="py-3.5 pr-3 pl-1 text-right">
+        <td className="py-3.5 pr-3 pl-1 text-right relative">
+          <AnimatePresence>
+            {coachMark === "trend" && (
+              <motion.div
+                initial={{ opacity: 0, scale: 0.6 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.8 }}
+                className="absolute inset-0 flex items-center justify-end pr-1 pointer-events-none z-10"
+              >
+                <span className="relative">
+                  <motion.span
+                    animate={{ scale: [1, 1.5, 1], opacity: [0.8, 0, 0.8] }}
+                    transition={{ duration: 1.4, repeat: Infinity, ease: "easeInOut" }}
+                    className="absolute inset-0 rounded-lg border-2 border-cyan-500 shadow-[0_0_12px_rgba(6,182,212,0.6)]"
+                  />
+                  {/* Tooltip */}
+                  <motion.div
+                    initial={{ opacity: 0, y: 4 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    className="absolute -top-9 right-0 whitespace-nowrap rounded-lg border border-cyan-500/25 bg-cyan-500/10 backdrop-blur-sm px-2.5 py-1 text-[10px] font-semibold text-cyan-600 dark:text-cyan-400 shadow-sm"
+                  >
+                    View historical cutoff trends
+                    <span className="absolute -bottom-1 right-2 h-2 w-2 rotate-45 border-b border-r border-cyan-500/20 bg-cyan-500/10" />
+                  </motion.div>
+                  <span className="h-7 w-7 block" />
+                </span>
+              </motion.div>
+            )}
+          </AnimatePresence>
           <button
             onClick={onToggleExpand}
             title="View cutoff trend"
@@ -773,6 +829,10 @@ export default function DashboardPage() {
   // Trend accordion: stores the cutoff record _id that is currently expanded
   const [expandedTrendId, setExpandedTrendId] = useState<string | null>(null);
 
+  // Coach-mark onboarding sequence
+  type CoachPhase = "wishlist" | "trend" | null;
+  const [coachPhase, setCoachPhase] = useState<CoachPhase>(null);
+
   // Advanced mode — exact subject score inputs
   const [isAdvancedMode, setIsAdvancedMode] = useState(false);
   const [biologyScoreInput, setBiologyScoreInput] = useState<string>("");
@@ -831,6 +891,20 @@ export default function DashboardPage() {
     requestAnimationFrame(step);
   }
 
+
+  // Trigger coach-mark sequence once per browser session when colleges first appear
+  useEffect(() => {
+    if (!colleges.length || collegesLoading) return;
+    try { if (sessionStorage.getItem("ms-coach-done")) return; } catch {}
+    setCoachPhase("wishlist");
+    const t1 = setTimeout(() => setCoachPhase("trend"), 3000);
+    const t2 = setTimeout(() => {
+      setCoachPhase(null);
+      try { sessionStorage.setItem("ms-coach-done", "1"); } catch {}
+    }, 6000);
+    return () => { clearTimeout(t1); clearTimeout(t2); };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [colleges.length, collegesLoading]);
 
   // Fetch the HMAC bearer token first — profile and shortlist effects depend on it.
   // This runs once per session and refreshes every 14 minutes (token TTL is 15m).
@@ -1622,13 +1696,33 @@ export default function DashboardPage() {
               >
                 {/* Section header + controls */}
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mb-3">
-                  <div>
-                    <h2 className="text-lg font-bold tracking-tight text-slate-900 dark:text-slate-50">
-                      Recommended Colleges
-                    </h2>
-                    <p className="text-xs text-slate-400 dark:text-slate-500 mt-0.5">
-                      Closing rank ≥ {formatRank(result.predicted_rank - 500)} — sorted most competitive first
-                    </p>
+                  <div className="flex items-start gap-2">
+                    <div>
+                      <h2 className="text-lg font-bold tracking-tight text-slate-900 dark:text-slate-50">
+                        Recommended Colleges
+                      </h2>
+                      <p className="text-xs text-slate-400 dark:text-slate-500 mt-0.5">
+                        Closing rank ≥ {formatRank(result.predicted_rank - 500)} — sorted most competitive first
+                      </p>
+                    </div>
+                    {/* Replay coach-mark guide */}
+                    <button
+                      onClick={() => {
+                        try { sessionStorage.removeItem("ms-coach-done"); } catch {}
+                        setCoachPhase("wishlist");
+                        const t1 = setTimeout(() => setCoachPhase("trend"), 3000);
+                        const t2 = setTimeout(() => {
+                          setCoachPhase(null);
+                          try { sessionStorage.setItem("ms-coach-done", "1"); } catch {}
+                        }, 6000);
+                        // Store cleanup in a closure — component won't unmount mid-sequence normally
+                        return () => { clearTimeout(t1); clearTimeout(t2); };
+                      }}
+                      title="Replay table guide"
+                      className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-400 hover:text-emerald-500 hover:border-emerald-400/50 transition-colors"
+                    >
+                      <Info className="h-3 w-3" />
+                    </button>
                   </div>
 
                   <div className="flex items-center gap-2 flex-wrap">
@@ -1834,7 +1928,7 @@ export default function DashboardPage() {
                         {(userTier === "Free"
                           ? filteredColleges.slice(0, 2)
                           : filteredColleges
-                        ).map((c) => (
+                        ).map((c, idx) => (
                           <CollegeRow
                             key={c._id}
                             cutoff={c}
@@ -1846,6 +1940,7 @@ export default function DashboardPage() {
                             onToggleExpand={() =>
                               setExpandedTrendId((prev) => (prev === c._id ? null : c._id))
                             }
+                            coachMark={idx === 0 ? coachPhase : null}
                           />
                         ))}
                       </tbody>

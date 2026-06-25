@@ -1,8 +1,13 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { useRef } from "react";
+import { motion, useInView } from "framer-motion";
 import Link from "next/link";
 import { ArrowRight, Sparkles, Zap, Users, Database } from "lucide-react";
+
+// ---------------------------------------------------------------------------
+// Animation variants
+// ---------------------------------------------------------------------------
 
 const container = {
   hidden: { opacity: 0 },
@@ -28,6 +33,120 @@ const stats = [
   { icon: Users,    value: "700+",   label: "Medical Colleges Mapped"     },
 ];
 
+// ---------------------------------------------------------------------------
+// Particle assembly stat number
+// ---------------------------------------------------------------------------
+
+/** Seeded positions for ambient particles around each stat — deterministic */
+const PARTICLE_OFFSETS = [
+  [-14, -10], [12, -12], [18, 8], [-16, 6], [6, 16], [-8, 14],
+];
+
+function ParticleStat({
+  value,
+  label,
+  icon: Icon,
+  delay,
+}: {
+  value: string;
+  label: string;
+  icon: typeof Zap;
+  delay: number;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const isInView = useInView(ref, { once: true, margin: "-60px" });
+
+  const chars = value.split("");
+
+  return (
+    <div ref={ref} className="flex flex-col items-center gap-2">
+      {/* Icon */}
+      <motion.div
+        initial={{ opacity: 0, scale: 0.5 }}
+        animate={isInView ? { opacity: 1, scale: 1 } : {}}
+        transition={{ type: "spring", mass: 0.8, stiffness: 160, damping: 14, delay }}
+        className="flex h-9 w-9 items-center justify-center rounded-xl border border-emerald-500/20 bg-emerald-500/10"
+      >
+        <Icon className="h-4 w-4 text-emerald-500 dark:text-emerald-400" strokeWidth={1.8} />
+      </motion.div>
+
+      {/* Number with particle assembly */}
+      <div className="relative">
+        {/* Ambient particles that converge into the number */}
+        {PARTICLE_OFFSETS.map(([ox, oy], i) => (
+          <motion.span
+            key={i}
+            className="absolute rounded-full"
+            style={{
+              width:  i % 2 === 0 ? 3 : 2,
+              height: i % 2 === 0 ? 3 : 2,
+              left: "50%",
+              top:  "50%",
+              backgroundColor: i % 3 === 0 ? "#10b981" : i % 3 === 1 ? "#06b6d4" : "#7c3aed",
+            }}
+            initial={{
+              opacity: 0.9,
+              x: ox * 2.5,
+              y: oy * 2.5,
+              scale: 1.4,
+              filter: "blur(2px)",
+            }}
+            animate={isInView ? {
+              opacity: 0,
+              x: 0,
+              y: 0,
+              scale: 0,
+              filter: "blur(0px)",
+            } : {}}
+            transition={{
+              type: "spring",
+              mass: 0.6,
+              stiffness: 140,
+              damping: 14,
+              delay: delay + i * 0.04,
+            }}
+          />
+        ))}
+
+        {/* Character-by-character spring assembly */}
+        <p className="text-3xl font-black tabular-nums text-slate-900 dark:text-white tracking-tight inline-flex">
+          {chars.map((ch, i) => (
+            <motion.span
+              key={i}
+              className="inline-block"
+              initial={{ scale: 0.55, filter: "blur(10px)", y: 12 }}
+              animate={isInView ? { scale: 1, filter: "blur(0px)", y: 0 } : {}}
+              transition={{
+                type: "spring",
+                mass: 0.9,
+                stiffness: 120,
+                damping: 12,
+                delay: delay + i * 0.06,
+              }}
+            >
+              {ch}
+            </motion.span>
+          ))}
+        </p>
+      </div>
+
+      {/* Label */}
+      <motion.p
+        initial={{ opacity: 0, y: 6 }}
+        animate={isInView ? { opacity: 1, y: 0 } : {}}
+        transition={{ delay: delay + chars.length * 0.06 + 0.1, duration: 0.4 }}
+        className="text-xs font-medium text-slate-400 dark:text-slate-500 uppercase tracking-widest"
+      >
+        {label}
+      </motion.p>
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Hero section
+// ---------------------------------------------------------------------------
+
 export default function HeroSection() {
   return (
     <motion.section
@@ -44,7 +163,7 @@ export default function HeroSection() {
         </div>
       </motion.div>
 
-      {/* Main headline */}
+      {/* Headline */}
       <motion.h1
         variants={fadeUp}
         className="mx-auto max-w-5xl text-[clamp(2.8rem,7vw,5.5rem)] font-bold leading-[1.04] tracking-tight"
@@ -67,7 +186,7 @@ export default function HeroSection() {
         AI counseling — in under 30 seconds. Free.
       </motion.p>
 
-      {/* CTA buttons */}
+      {/* CTAs */}
       <motion.div
         variants={fadeUp}
         className="mt-12 flex flex-col items-center gap-4 sm:flex-row sm:justify-center"
@@ -90,19 +209,19 @@ export default function HeroSection() {
         </a>
       </motion.div>
 
-      {/* Stats strip */}
+      {/* ── Scroll-reactive particle stats ── */}
       <motion.div
         variants={fadeUp}
         className="mt-24 grid grid-cols-1 gap-6 border-t border-slate-200 dark:border-white/5 pt-16 sm:grid-cols-3"
       >
-        {stats.map(({ icon: Icon, value, label }) => (
-          <div key={label} className="flex flex-col items-center gap-2">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-emerald-500/20 bg-emerald-500/10">
-              <Icon className="h-4 w-4 text-emerald-500 dark:text-emerald-400" strokeWidth={1.8} />
-            </div>
-            <p className="text-3xl font-black tabular-nums text-slate-900 dark:text-white tracking-tight">{value}</p>
-            <p className="text-xs font-medium text-slate-400 dark:text-slate-500 uppercase tracking-widest">{label}</p>
-          </div>
+        {stats.map(({ icon, value, label }, i) => (
+          <ParticleStat
+            key={label}
+            icon={icon}
+            value={value}
+            label={label}
+            delay={i * 0.12}
+          />
         ))}
       </motion.div>
     </motion.section>

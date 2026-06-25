@@ -179,6 +179,38 @@ body {
   border-color: rgba(255, 255, 255, 0.12);
 }
 
+/* ── Infinite vertical marquee ───────────────────────────────────────────── */
+
+@keyframes marquee-up {
+  from { transform: translateY(0)       translateZ(0); }
+  to   { transform: translateY(-50%)    translateZ(0); }
+}
+
+/* Column A — 22 s */
+.marquee-col-a {
+  animation: marquee-up 22s linear infinite;
+  will-change: transform;
+}
+
+/* Column B — 28 s (slower = deeper layer) */
+.marquee-col-b {
+  animation: marquee-up 28s linear infinite;
+  will-change: transform;
+}
+
+/* Column C — 18 s (faster = front layer) */
+.marquee-col-c {
+  animation: marquee-up 18s linear infinite;
+  will-change: transform;
+}
+
+/* Pause on hover for accessibility */
+.marquee-col-a:hover,
+.marquee-col-b:hover,
+.marquee-col-c:hover {
+  animation-play-state: paused;
+}
+
 /* ── AI Signal border — conic gradient rotating outline ──────────────────── */
 
 @keyframes ai-signal-spin {

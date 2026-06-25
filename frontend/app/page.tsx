@@ -15,6 +15,8 @@ import {
 } from "lucide-react";
 import HeroSection from "@/components/landing/HeroSection";
 import PremiumThemeToggle from "@/components/landing/PremiumThemeToggle";
+import FloatingCollegeMarquee from "@/components/landing/FloatingCollegeMarquee";
+import FeatureShowcase from "@/components/landing/FeatureShowcase";
 
 // ---------------------------------------------------------------------------
 // SEO Metadata
@@ -260,24 +262,13 @@ export default function HomePage() {
         {/* Hero */}
         <HeroSection />
 
-        {/* ── Dashboard teaser ───────────────────────────────────────────── */}
+        {/* ── Feature Showcase ────────────────────────────────────────────── */}
         <section className="relative mx-auto w-full max-w-5xl px-6 pb-28">
-          <div className="relative rounded-2xl border border-slate-200 dark:border-white/[0.07] bg-white/70 dark:bg-[#0c1122]/60 backdrop-blur-xl shadow-xl dark:shadow-2xl overflow-hidden aspect-video flex items-center justify-center">
-            {/* Browser chrome */}
-            <div className="absolute top-0 inset-x-0 flex items-center gap-2 px-5 py-3 border-b border-slate-200 dark:border-white/[0.06] bg-white/80 dark:bg-[#0c1122]/80">
-              <span className="h-2.5 w-2.5 rounded-full bg-rose-500/60" />
-              <span className="h-2.5 w-2.5 rounded-full bg-amber-500/60" />
-              <span className="h-2.5 w-2.5 rounded-full bg-emerald-500/60" />
-              <span className="mx-auto rounded-lg border border-slate-200 dark:border-white/[0.07] bg-slate-100 dark:bg-white/5 px-12 py-0.5 text-[10px] text-slate-400 dark:text-slate-500 font-mono">
-                medicalsafar.com/dashboard
-              </span>
-            </div>
-            <div className="flex flex-col items-center gap-3 text-center px-6">
-              <img src="/assets/medicalsafar-icon.svg" alt="" aria-hidden className="h-12 w-12 opacity-[0.12]" />
-              <p className="text-sm font-medium text-slate-600">Dashboard screenshot coming soon</p>
-            </div>
-          </div>
+          <FeatureShowcase />
         </section>
+
+        {/* ── College Marquee ────────────────────────────────────────────── */}
+        <FloatingCollegeMarquee />
 
         {/* ── How It Works ───────────────────────────────────────────────── */}
         <section id="how-it-works" className="relative mx-auto w-full max-w-6xl px-6 py-28">

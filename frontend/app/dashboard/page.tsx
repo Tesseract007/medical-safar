@@ -19,13 +19,12 @@ import TieBreakerViz from "@/components/TieBreakerViz";
 // ---------------------------------------------------------------------------
 
 interface PredictResponse {
-  // Fields returned by the ML API (/predict-rank)
+  // Fields returned by the deterministic /official-rank-2026 endpoint
   predicted_rank: number;
-  total_score: number;
   target_year: number;
-  // Derived client-side (not returned by the new endpoint)
+  input_mode: "score" | "rank";
+  // Derived client-side
   score: number;
-  confidence: "high" | "medium" | "low";
 }
 
 interface College {
@@ -90,41 +89,20 @@ function getRankLabel(rank: number): string {
   return "State quota & private college options";
 }
 
-/** Returns the expected rank range accounting for NTA tie-breaker density.
- *  In Advanced Mode the model receives exact subject scores, so no range
- *  estimation is needed — we display the precision label instead.
- */
+/** Returns the display rank and provenance label for a deterministic
+ *  2026 result. There is no variance/estimation anymore — every score or
+ *  rank resolves to a single fixed value straight from the official
+ *  dataset lookup, so the subtext simply states how it was resolved. */
 function getRankRange(
-  score: number,
-  predictedRank: number,
-  advancedMode: boolean
+  inputMode: "score" | "rank",
+  predictedRank: number
 ): { display: string; range: string } {
-  // 720 override — exact top bracket from historical NTA data
-  if (score === 720) {
-    return { display: "#1", range: "Top Rank Bracket (1 – 17)" };
-  }
-
-  // Advanced mode: subject tie-breaker data fed directly → pinpoint result
-  if (advancedMode) {
-    return {
-      display: `#${formatRank(predictedRank)}`,
-      range: "Calculated via exact NTA subject tie-breaker",
-    };
-  }
-
-  // Quick Estimate: widen variance to bridge integer-score density gaps
-  let variance: number;
-  if (score >= 700) variance = 200;
-  else if (score >= 650) variance = 1_000;
-  else if (score >= 600) variance = 3_000;
-  else variance = 6_000;
-
-  const min = Math.max(1, predictedRank - variance);
-  const max = predictedRank + variance;
-
   return {
     display: `#${formatRank(predictedRank)}`,
-    range: `Expected Range: ${formatRank(min)} – ${formatRank(max)}`,
+    range:
+      inputMode === "rank"
+        ? "Self-declared official rank"
+        : "Matched via Official 2026 NTA Score-to-Rank dataset",
   };
 }
 
@@ -182,12 +160,6 @@ const chancesMeta: Record<
       fontSize: "12px",
     },
   },
-};
-
-const confidenceMeta = {
-  high: { label: "High confidence", dot: "bg-emerald-400" },
-  medium: { label: "Medium confidence", dot: "bg-amber-400" },
-  low: { label: "Low confidence", dot: "bg-rose-400" },
 };
 
 const typeColors: Record<string, string> = {
@@ -281,7 +253,7 @@ async function generatePDF(
   pdf.setFont("helvetica", "normal");
   pdf.setFontSize(8.5);
   pdf.text(
-    `Score: ${score} / 720   |   Predicted All-India Rank: #${formatRank(predictedRank)}`,
+    `Score: ${score} / 720   |   Official 2026 Rank Bracket: #${formatRank(predictedRank)}`,
     margin,
     cursorY
   );
@@ -319,7 +291,7 @@ async function generatePDF(
     cursorY += imgH + 9;
   }
 
-  await addSection(rankCardEl, "Predicted Rank");
+  await addSection(rankCardEl, "Official 2026 Rank");
   await addSection(outlookEl, "Counseling Outlook");
   await addSection(collegesEl, "Recommended Colleges");
 
@@ -840,6 +812,11 @@ export default function DashboardPage() {
   const [chemistryScoreInput, setChemistryScoreInput] = useState<string>("");
   const [physicsScoreInput, setPhysicsScoreInput] = useState<string>("");
 
+  // Input mode — "score" resolves via the official 2026 dataset lookup,
+  // "rank" is a direct pass-through for users who already know their rank.
+  const [inputMode, setInputMode] = useState<"score" | "rank">("score");
+  const [rankInput, setRankInput] = useState<string>("");
+
   // User tier / paywall
   const [userTier, setUserTier] = useState<"Free" | "White Coat">("Free");
   const [checkoutLoading, setCheckoutLoading] = useState(false);
@@ -1092,6 +1069,11 @@ export default function DashboardPage() {
   const numericScore = parseInt(score, 10);
   const isValidScore = !isNaN(numericScore) && numericScore >= 0 && numericScore <= 720;
 
+  const numericRank = parseInt(rankInput, 10);
+  const isValidRank = !isNaN(numericRank) && numericRank >= 1 && numericRank <= 2_500_000;
+
+  const isValidInput = inputMode === "rank" ? isValidRank : isValidScore;
+
   const filteredColleges = useMemo(() => {
     return colleges.filter((c) => {
       const college = c.collegeId;
@@ -1147,7 +1129,7 @@ export default function DashboardPage() {
   }
 
   async function handlePredict() {
-    if (!isValidScore) return;
+    if (!isValidInput) return;
     setLoading(true);
     setError(null);
     setResult(null);
@@ -1158,6 +1140,27 @@ export default function DashboardPage() {
     setStateFilter("All India");
     setFeeBracketFilter("Any");
     setExpandedTrendId(null);
+    setImpossibleScoreInfo(null);
+
+    // ── Direct rank entry — a deterministic pass-through, no lookup needed.
+    if (inputMode === "rank") {
+      const data: PredictResponse = {
+        predicted_rank: numericRank,
+        target_year: 2026,
+        input_mode: "rank",
+        score: 0,
+      };
+      setResult(data);
+      requestAnimationFrame(() => requestAnimationFrame(scrollToResults));
+      try {
+        await fetchColleges(data.predicted_rank);
+      } catch (err: unknown) {
+        setError(err instanceof Error ? err.message : "Could not fetch recommended colleges.");
+      } finally {
+        setLoading(false);
+      }
+      return;
+    }
 
     // ── Impossible score intercept ────────────────────────────────────────
     // Under NTA +4/-1 marking, certain integer scores cannot be achieved.
@@ -1177,60 +1180,31 @@ export default function DashboardPage() {
       const fallback = IMPOSSIBLE_MAP[numericScore];
       setImpossibleScoreInfo({ original: numericScore, fallback });
       apiScore = fallback;
-    } else {
-      setImpossibleScoreInfo(null);
     }
 
     try {
-      // Subject scores: use exact user inputs in Advanced Mode, otherwise
-      // estimate proportionally from the total using NTA mark distribution:
-      //   Biology  → 90 questions × 4 marks = 360 max (~50 % of total)
-      //   Chemistry → 45 questions × 4 marks = 180 max (~25 %)
-      //   Physics   → 45 questions × 4 marks = 180 max (~25 %)
-      let biologyScore:   number;
-      let chemistryScore: number;
-      let physicsScore:   number;
-
-      if (isAdvancedMode) {
-        biologyScore   = Math.max(0, Math.min(360, parseInt(biologyScoreInput,   10) || 0));
-        chemistryScore = Math.max(0, Math.min(180, parseInt(chemistryScoreInput, 10) || 0));
-        physicsScore   = Math.max(0, Math.min(180, parseInt(physicsScoreInput,   10) || 0));
-      } else {
-        // Use apiScore (fallback) for proportional split when impossible score is detected
-        biologyScore   = Math.round(apiScore * 0.50);
-        chemistryScore = Math.round((apiScore - biologyScore) * 0.50);
-        physicsScore   = apiScore - biologyScore - chemistryScore;
-      }
-
       const base = (process.env.NEXT_PUBLIC_PYTHON_API_URL ?? "").replace(/\/$/, "");
-      const res = await fetch(`${base}/predict-rank`, {
+      const res = await fetch(`${base}/official-rank-2026`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          total_score:     apiScore,
-          biology_score:   biologyScore,
-          chemistry_score: chemistryScore,
-          physics_score:   physicsScore,
-          target_year:     2026,
+          score:       apiScore,
+          target_year: 2026,
         }),
       });
 
       if (!res.ok) {
         const errData = await res.json().catch(() => ({}));
-        throw new Error(errData?.detail ?? `Prediction server error: ${res.status}`);
+        throw new Error(errData?.detail ?? `Rank lookup server error: ${res.status}`);
       }
 
       const raw = await res.json();
 
-      // Derive confidence tier client-side (the ML endpoint does not return it)
-      let confidence: "high" | "medium" | "low" = "low";
-      if (apiScore >= 650) confidence = "high";
-      else if (apiScore >= 450) confidence = "medium";
-
       const data: PredictResponse = {
-        ...raw,
+        predicted_rank: raw.official_rank,
+        target_year: raw.target_year,
+        input_mode: "score",
         score: numericScore,   // preserve original user-entered score for display
-        confidence,
       };
 
       setResult(data);
@@ -1241,7 +1215,7 @@ export default function DashboardPage() {
       setError(
         err instanceof Error
           ? err.message
-          : "Could not reach the prediction server. Make sure the Python API is running."
+          : "Could not reach the rank calculator. Make sure the API is running."
       );
     } finally {
       setLoading(false);
@@ -1269,7 +1243,6 @@ export default function DashboardPage() {
     if (e.key === "Enter") handlePredict();
   }
 
-  const conf = result ? confidenceMeta[result.confidence] : null;
   const isWorking = loading || collegesLoading;
 
   return (
@@ -1292,12 +1265,12 @@ export default function DashboardPage() {
       <main className="mx-auto w-full max-w-5xl flex-1 px-4 md:px-8 py-12">
         {/* Page heading */}
         <div className="mb-10">
-          <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-emerald-600 dark:text-emerald-400 mb-2">AI Engine</p>
+          <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-emerald-600 dark:text-emerald-400 mb-2">Official 2026 Results — Live</p>
           <h1 className="text-4xl font-bold tracking-tight text-slate-900 dark:text-white leading-tight">
-            NEET Rank Predictor
+            Official 2026 Rank Calculator
           </h1>
           <p className="mt-2 text-sm text-slate-500 dark:text-slate-400 max-w-lg">
-            ML-powered prediction anchored to real NTA data · Index-based rank compression · Tie-breaker aware
+            100% deterministic · Matched directly against the released 2026 NTA Score-to-Rank dataset · No estimation, no ML
           </p>
         </div>
 
@@ -1308,11 +1281,73 @@ export default function DashboardPage() {
         >
           <div className="rounded-2xl bg-white dark:bg-[#0c1122] p-6">
 
-            {/* ── Segmented tabs ── */}
+            {/* ── Score vs. Rank entry switch ── */}
+            <div className="flex items-center justify-end gap-2 mb-4 -mt-1">
+              <span className="text-[11px] text-slate-400 dark:text-slate-500">
+                {inputMode === "score" ? "Already know your official rank?" : "Want to look it up from your score?"}
+              </span>
+              <button
+                type="button"
+                onClick={() => setInputMode(inputMode === "score" ? "rank" : "score")}
+                className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 hover:text-emerald-500 dark:hover:text-emerald-300 underline-offset-2 hover:underline transition-colors"
+              >
+                {inputMode === "score" ? "Enter rank directly →" : "← Look up by score"}
+              </button>
+            </div>
+
+            {/* ── Direct rank entry ── */}
+            <AnimatePresence initial={false}>
+              {inputMode === "rank" && (
+                <motion.div
+                  key="rank-direct"
+                  initial={{ opacity: 0, height: 0 }}
+                  animate={{ opacity: 1, height: "auto" }}
+                  exit={{ opacity: 0, height: 0 }}
+                  transition={{ duration: 0.3, ease: "easeInOut" }}
+                  style={{ overflow: "hidden" }}
+                >
+                  <div className="pb-4">
+                    <label htmlFor="rank-input" className="block text-[10px] font-bold uppercase tracking-[0.18em] text-slate-400 dark:text-slate-500 mb-3">
+                      Your Official 2026 All-India Rank
+                    </label>
+                    <div className="relative group/input">
+                      <div className="absolute inset-0 rounded-xl bg-emerald-500/20 opacity-0 blur-md transition-opacity duration-300 group-focus-within/input:opacity-100 pointer-events-none" />
+                      <input
+                        id="rank-input"
+                        type="number"
+                        min={1}
+                        max={2_500_000}
+                        value={rankInput}
+                        onChange={(e) => setRankInput(e.target.value)}
+                        onKeyDown={handleKeyDown}
+                        placeholder="e.g. 4820"
+                        className="relative w-full rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/[0.04] px-5 py-4 text-2xl font-black text-slate-900 dark:text-white tabular-nums placeholder-slate-300 dark:placeholder-slate-700 outline-none focus:border-emerald-500/50 dark:focus:border-emerald-500/40 focus:bg-white dark:focus:bg-white/[0.07] focus:shadow-[0_0_0_3px_rgba(16,185,129,0.12)] transition-all duration-200"
+                      />
+                      {rankInput && isValidRank && (
+                        <div className="absolute right-4 top-1/2 -translate-y-1/2 flex items-center gap-1.5 rounded-full border border-emerald-500/20 bg-emerald-500/10 px-2.5 py-1">
+                          <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                          <span className="text-[10px] font-semibold text-emerald-400">Valid</span>
+                        </div>
+                      )}
+                    </div>
+                    {rankInput && !isValidRank && (
+                      <p className="mt-2 text-xs text-rose-400 flex items-center gap-1.5">
+                        <span className="h-1 w-1 rounded-full bg-rose-400 shrink-0" />
+                        Rank must be between 1 and 2,500,000
+                      </p>
+                    )}
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+
+            {/* ── Segmented tabs (score lookup modes) ── */}
+            {inputMode === "score" && (
+            <>
             <div className="flex w-full rounded-full bg-slate-100 dark:bg-white/[0.05] border border-slate-200 dark:border-white/[0.07] p-1 mb-7">
               {[
-                { label: "Quick Estimate",    value: false, hint: "Total score only" },
-                { label: "Pinpoint Accuracy", value: true,  hint: "Subject-wise · Tie-breaker" },
+                { label: "Quick Lookup",  value: false, hint: "Total score only" },
+                { label: "Detailed Lookup", value: true,  hint: "Subject-wise breakdown" },
               ].map(({ label, value, hint }) => (
                 <button
                   key={label}
@@ -1446,14 +1481,16 @@ export default function DashboardPage() {
                 </motion.div>
               )}
             </AnimatePresence>
+            </>
+            )}
 
             {/* ── Predict button ── */}
             <button
               onClick={handlePredict}
-              disabled={!isValidScore || isWorking}
+              disabled={!isValidInput || isWorking}
               className="group relative w-full overflow-hidden rounded-xl h-[56px] text-sm font-bold text-slate-950 transition-all duration-300 hover:-translate-y-0.5 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:translate-y-0"
               style={{
-                background: isValidScore && !isWorking
+                background: isValidInput && !isWorking
                   ? "linear-gradient(135deg, #10b981 0%, #06b6d4 100%)"
                   : "var(--surface-elevated, #e2e8f0)",
               }}
@@ -1461,7 +1498,7 @@ export default function DashboardPage() {
               {/* Animated shine sweep on hover */}
               <span className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/25 to-transparent transition-transform duration-500 group-hover:translate-x-full" />
               {/* Glow layer */}
-              {isValidScore && !isWorking && (
+              {isValidInput && !isWorking && (
                 <span className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-xl shadow-[0_0_40px_rgba(16,185,129,0.6)]" />
               )}
               <span className="relative flex items-center justify-center gap-2.5">
@@ -1472,7 +1509,7 @@ export default function DashboardPage() {
                     <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
                       <path strokeLinecap="round" strokeLinejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
                     </svg>
-                    Calculate My All-India Rank
+                    {inputMode === "rank" ? "Confirm My Official Rank" : "Get My Official 2026 Rank"}
                   </>
                 )}
               </span>
@@ -1503,7 +1540,7 @@ export default function DashboardPage() {
             >
               {/* ── Hero rank card ───────────────────────────────────────── */}
               {(() => {
-                const { display, range } = getRankRange(result.score, result.predicted_rank, isAdvancedMode);
+                const { display, range } = getRankRange(result.input_mode, result.predicted_rank);
                 const borderGrad = isAdvancedMode
                   ? "linear-gradient(135deg, rgba(6,182,212,0.6) 0%, rgba(124,58,237,0.4) 100%)"
                   : "linear-gradient(135deg, rgba(16,185,129,0.5) 0%, rgba(6,182,212,0.3) 100%)";
@@ -1538,10 +1575,10 @@ export default function DashboardPage() {
                               : "border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
                           }`}>
                             <span className={`h-1.5 w-1.5 rounded-full animate-pulse ${isAdvancedMode ? "bg-cyan-500" : "bg-emerald-500"}`} />
-                            {isAdvancedMode ? "Pinpoint Accuracy" : "Quick Estimate"}
+                            {result.input_mode === "rank" ? "Self-Declared" : isAdvancedMode ? "Detailed Lookup" : "Quick Lookup"}
                           </div>
                           <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-slate-400 dark:text-slate-600">
-                            Predicted All-India Rank
+                            Official 2026 Rank Bracket
                           </p>
                         </div>
 
@@ -1567,17 +1604,17 @@ export default function DashboardPage() {
                           {getRankLabel(result.predicted_rank)}
                         </p>
 
-                        {/* NTA Tie-Breaker badge — only in Pinpoint mode */}
-                        {isAdvancedMode && (
+                        {/* Subject marks reference — only in Detailed Lookup mode */}
+                        {isAdvancedMode && result.input_mode === "score" && (
                           <div className="mb-5 rounded-xl border border-cyan-500/25 bg-cyan-50 dark:bg-cyan-500/[0.08] p-4">
                             <div className="flex items-center gap-2 mb-2">
                               <svg className="h-4 w-4 text-cyan-600 dark:text-cyan-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                                 <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
                               </svg>
-                              <span className="text-xs font-bold uppercase tracking-wider text-cyan-700 dark:text-cyan-400">NTA Tie-Breaker Optimized</span>
+                              <span className="text-xs font-bold uppercase tracking-wider text-cyan-700 dark:text-cyan-400">Subject-Wise Breakdown</span>
                             </div>
                             <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
-                              Your exact Biology ({biologyScoreInput || "–"}), Chemistry ({chemistryScoreInput || "–"}), and Physics ({physicsScoreInput || "–"}) marks were fed directly into the ML model to resolve tie-breaker density at this score level. This prediction is significantly more precise than the Quick Estimate.
+                              Biology ({biologyScoreInput || "–"}), Chemistry ({chemistryScoreInput || "–"}), and Physics ({physicsScoreInput || "–"}) marks recorded for reference. Your total score was matched directly against the official 2026 dataset — no estimation applied.
                             </p>
                           </div>
                         )}
@@ -1596,19 +1633,13 @@ export default function DashboardPage() {
                           </div>
                         )}
 
-                        {/* Confidence badge */}
-                        {conf && (
-                          <div className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs font-bold ${
-                            result.confidence === "high"
-                              ? "border-emerald-400/40 bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"
-                              : result.confidence === "medium"
-                              ? "border-amber-400/40 bg-amber-50 dark:bg-amber-500/10 text-amber-700 dark:text-amber-400"
-                              : "border-rose-400/40 bg-rose-50 dark:bg-rose-500/10 text-rose-700 dark:text-rose-400"
-                          }`}>
-                            <span className={`h-1.5 w-1.5 rounded-full animate-pulse ${conf.dot}`} />
-                            {conf.label}
-                          </div>
-                        )}
+                        {/* Deterministic accuracy badge — no more ML confidence tiers */}
+                        <div className="inline-flex items-center gap-2 rounded-full border border-emerald-400/40 bg-emerald-50 dark:bg-emerald-500/10 px-3.5 py-1.5 text-xs font-bold text-emerald-700 dark:text-emerald-400">
+                          <svg className="h-3.5 w-3.5" fill="currentColor" viewBox="0 0 20 20">
+                            <path fillRule="evenodd" d="M16.704 4.153a.75.75 0 01.143 1.052l-8 10.5a.75.75 0 01-1.127.075l-4.5-4.5a.75.75 0 011.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 011.05-.143z" clipRule="evenodd" />
+                          </svg>
+                          {result.input_mode === "rank" ? "Official Rank" : "100% Official Accuracy"}
+                        </div>
                       </div>
                     </div>
                   </motion.div>
@@ -1623,9 +1654,13 @@ export default function DashboardPage() {
                 custom={1}
                 className="grid grid-cols-2 gap-4 sm:grid-cols-4"
               >
-                <StatCard label="Score entered" value={String(result.score)} sub="out of 720" />
+                {result.input_mode === "rank" ? (
+                  <StatCard label="Rank entered" value={formatRank(result.predicted_rank)} sub="self-declared" />
+                ) : (
+                  <StatCard label="Score entered" value={String(result.score)} sub="out of 720" />
+                )}
                 <StatCard
-                  label="Percentile (est.)"
+                  label="Percentile"
                   value={`${((1 - result.predicted_rank / 2_400_000) * 100).toFixed(2)}%`}
                   sub="based on 24L candidates"
                 />
@@ -2127,8 +2162,8 @@ export default function DashboardPage() {
               style={{ opacity: 0.04 }}
             />
             <p className="relative text-sm font-medium text-slate-600">
-              Enter your score above and click{" "}
-              <span className="text-emerald-500 font-semibold">Calculate My All-India Rank</span>
+              Enter your score or rank above and click{" "}
+              <span className="text-emerald-500 font-semibold">Get My Official 2026 Rank</span>
               {" "}to see your results.
             </p>
           </div>

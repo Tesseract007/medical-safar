@@ -7,17 +7,36 @@ import {
   ClipboardList,
   TrendingUp,
   ShieldCheck,
-  ChevronDown,
-  Zap,
   Lock,
   CheckCircle2,
   ArrowRight,
+  Building2,
+  Landmark,
+  Users,
+  Wallet,
+  MapPin,
+  Phone,
+  Mail,
+  MessageCircle,
 } from "lucide-react";
 import HeroSection from "@/components/landing/HeroSection";
 import PremiumThemeToggle from "@/components/landing/PremiumThemeToggle";
 import FloatingCollegeMarquee from "@/components/landing/FloatingCollegeMarquee";
 import FeatureShowcase from "@/components/landing/FeatureShowcase";
 import LeadPopup from "@/components/LeadPopup";
+import CollegeExplorer from "@/components/CollegeExplorer";
+import AdmissionJourney from "@/components/AdmissionJourney";
+import { PathwaysGrid, QuotasGrid } from "@/components/PathwaysAndQuotas";
+import SpotlightCard from "@/components/SpotlightCard";
+import {
+  FAQAccordion,
+  SiteFooter,
+  CONTACT_PHONE_DISPLAY,
+  CONTACT_PHONE_E164,
+  CONTACT_WHATSAPP_URL,
+  CONTACT_EMAIL,
+  CONTACT_ADDRESS,
+} from "@/components/FAQAndFooter";
 
 // ---------------------------------------------------------------------------
 // SEO Metadata
@@ -147,30 +166,22 @@ const trustPoints = [
   },
 ];
 
-const faqs = [
-  {
-    q: "How accurate is the NEET Rank Predictor for 2026?",
-    a: "Our predictor uses machine learning models trained on four consecutive years of real NEET examination data (2022–2025), including All-India rank distributions, score-to-rank conversion patterns, and year-on-year difficulty normalization. While no tool can guarantee a perfect rank prediction — since the final rank depends on the performance of all appearing candidates — our model consistently estimates within a narrow band for scores across all difficulty levels. We display a confidence indicator (High / Medium / Low) with each prediction so you can assess reliability for your specific score range.",
-  },
-  {
-    q: "What is the difference between All India Quota (AIQ) and State Quota?",
-    a: "All India Quota (AIQ) comprises 15% of MBBS/BDS seats in government medical colleges across India, plus 100% of seats in central institutions like AIIMS and JIPMER. These seats are filled through centralized MCC counseling and are open to candidates from any state. State Quota covers the remaining 85% of government college seats and is filled by each state's own counseling authority, typically giving preference to domicile residents.",
-  },
-  {
-    q: "Can this tool predict my chances for government medical colleges?",
-    a: "Yes. Medical Safar pulls verified closing rank data from official MCC and state counseling rounds to calculate your probability of admission at each government college. We classify colleges into three tiers based on your predicted rank relative to their historical cutoff: Dream (closing rank is below your rank — a stretch), Target (within ±500 ranks — competitive), and Safe (closing rank comfortably above your rank — high probability). These ratings are updated after each completed counseling cycle.",
-  },
-  {
-    q: "Do you provide personalized counseling assistance?",
-    a: "White Coat subscribers get access to our AI Counseling Assistant — a RAG-powered chatbot trained on official MCC counseling rules, state authority guidelines, and historical round data. It can answer nuanced questions about stray vacancy rounds, upgrade chances, reporting procedures, and branch-specific cutoffs. Expert counselors are also available directly on WhatsApp for one-on-one guidance.",
-  },
-];
-
 const colorMap: Record<string, string> = {
   emerald: "border-emerald-500/20 bg-emerald-500/10 text-emerald-400",
   cyan:    "border-cyan-500/20    bg-cyan-500/10    text-cyan-400",
   violet:  "border-violet-500/20  bg-violet-500/10  text-violet-400",
 };
+
+// ---------------------------------------------------------------------------
+// Static data — medical counselling sections
+// ---------------------------------------------------------------------------
+
+const trustBarStats = [
+  { icon: Building2,   value: "12+",  label: "Top Colleges Profiled" },
+  { icon: Landmark,     value: "NEET", label: "KEA · MCC · Mgmt · NRI" },
+  { icon: Wallet,       value: "100%", label: "Fee Transparency" },
+  { icon: Users,        value: "1:1",  label: "Personal Counsellor" },
+];
 
 // ---------------------------------------------------------------------------
 // Page
@@ -266,6 +277,21 @@ export default function HomePage() {
         {/* Hero */}
         <HeroSection />
 
+        {/* ── Trust Bar ───────────────────────────────────────────────────── */}
+        <section className="relative mx-auto w-full max-w-6xl px-6 pb-16">
+          <div className="glass rounded-2xl border border-slate-200 dark:border-transparent shadow-sm dark:shadow-none grid grid-cols-2 divide-x divide-y sm:divide-y-0 divide-slate-200 dark:divide-white/[0.06] sm:grid-cols-4">
+            {trustBarStats.map(({ icon: Icon, value, label }) => (
+              <div key={label} className="flex flex-col items-center gap-2 px-5 py-7 text-center">
+                <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-emerald-500/20 bg-emerald-500/10">
+                  <Icon className="h-4 w-4 text-emerald-500 dark:text-emerald-400" strokeWidth={1.8} />
+                </div>
+                <p className="text-lg font-black tabular-nums text-slate-900 dark:text-white tracking-tight">{value}</p>
+                <p className="text-[11px] font-medium uppercase tracking-wide text-slate-400 dark:text-slate-500">{label}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+
         {/* ── Feature Showcase ────────────────────────────────────────────── */}
         <section className="relative mx-auto w-full max-w-5xl px-6 pb-28">
           <FeatureShowcase />
@@ -273,6 +299,36 @@ export default function HomePage() {
 
         {/* ── College Marquee ────────────────────────────────────────────── */}
         <FloatingCollegeMarquee />
+
+        {/* ── Guidance Streams ────────────────────────────────────────────── */}
+        <section className="relative mx-auto w-full max-w-6xl px-6 py-20">
+          <div className="text-center mb-16">
+            <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-emerald-600 dark:text-emerald-400 mb-3">Guidance Streams</p>
+            <h2 className="text-4xl sm:text-5xl font-bold tracking-tight text-slate-900 dark:text-white mb-4">
+              Counselling For Every Medical Path
+            </h2>
+            <p className="text-slate-500 dark:text-slate-400 max-w-xl mx-auto">
+              Whichever stream you&apos;re targeting, our counsellors know the quota rules, cutoffs, and paperwork inside out.
+            </p>
+          </div>
+
+          <PathwaysGrid />
+        </section>
+
+        {/* ── 5-Step Admission Journey ─────────────────────────────────────── */}
+        <section className="relative mx-auto w-full max-w-6xl px-6 py-20">
+          <div className="text-center mb-16">
+            <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-cyan-600 dark:text-cyan-400 mb-3">The Journey</p>
+            <h2 className="text-4xl sm:text-5xl font-bold tracking-tight text-slate-900 dark:text-white mb-4">
+              Your 5-Step Admission Journey
+            </h2>
+            <p className="text-slate-500 dark:text-slate-400 max-w-xl mx-auto">
+              From result day to reporting at your allotted college — we walk with you at every step.
+            </p>
+          </div>
+
+          <AdmissionJourney />
+        </section>
 
         {/* ── How It Works ───────────────────────────────────────────────── */}
         <section id="how-it-works" className="relative mx-auto w-full max-w-6xl px-6 py-28">
@@ -291,19 +347,16 @@ export default function HomePage() {
             <div className="pointer-events-none hidden sm:block absolute top-10 left-[calc(16.67%+1rem)] right-[calc(16.67%+1rem)] h-px bg-gradient-to-r from-transparent via-emerald-500/30 to-transparent" aria-hidden />
 
             {howItWorks.map(({ step, icon: Icon, title, body }) => (
-              <div
-                key={step}
-                className="glass glass-hover rounded-2xl p-8 flex flex-col gap-5 border border-slate-200 dark:border-transparent shadow-sm dark:shadow-none"
-              >
+              <SpotlightCard key={step} className="p-8 flex flex-col gap-5">
                 <div className="flex items-start gap-4">
                   <span className="text-4xl font-black tabular-nums gradient-text-em-cyan leading-none">{step}</span>
                   <div className="mt-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-emerald-500/20 bg-emerald-500/10">
-                    <Icon className="h-4 w-4 text-emerald-500 dark:text-emerald-400" strokeWidth={1.6} />
+                    <Icon className="h-4 w-4 text-emerald-600 dark:text-emerald-400" strokeWidth={1.6} />
                   </div>
                 </div>
                 <h3 className="text-base font-semibold text-slate-900 dark:text-white leading-snug">{title}</h3>
                 <p className="text-sm leading-relaxed text-slate-500 dark:text-slate-400">{body}</p>
-              </div>
+              </SpotlightCard>
             ))}
           </div>
         </section>
@@ -319,20 +372,45 @@ export default function HomePage() {
 
           <div className="grid gap-5 sm:grid-cols-3">
             {features.map(({ icon: Icon, title, description, color }) => (
-              <div
-                key={title}
-                className="glass glass-hover relative overflow-hidden rounded-2xl p-8 border border-slate-200 dark:border-transparent shadow-sm dark:shadow-none transition-all duration-300 hover:shadow-[0_0_40px_rgba(16,185,129,0.08)]"
-              >
-                <div className="pointer-events-none absolute -top-10 -right-10 h-32 w-32 rounded-full bg-emerald-500/5 blur-2xl" aria-hidden />
-
+              <SpotlightCard key={title} className="p-8">
                 <div className={`mb-5 inline-flex h-10 w-10 items-center justify-center rounded-xl border ${colorMap[color]}`}>
                   <Icon className="h-5 w-5" strokeWidth={1.5} />
                 </div>
                 <h3 className="mb-2 text-sm font-semibold text-slate-900 dark:text-white">{title}</h3>
                 <p className="text-sm leading-relaxed text-slate-500 dark:text-slate-400">{description}</p>
-              </div>
+              </SpotlightCard>
             ))}
           </div>
+        </section>
+
+        {/* ── College Explorer — interactive, filterable ───────────────────── */}
+        <section className="relative mx-auto w-full max-w-6xl px-6 py-20">
+          <div className="text-center mb-12">
+            <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-violet-600 dark:text-violet-400 mb-3">Explore</p>
+            <h2 className="text-4xl sm:text-5xl font-bold tracking-tight text-slate-900 dark:text-white mb-4">
+              2026 College Explorer
+            </h2>
+            <p className="text-slate-500 dark:text-slate-400 max-w-xl mx-auto">
+              Search and filter the institutions we regularly place students into — across Govt, MCC, Management, and NRI quotas.
+            </p>
+          </div>
+
+          <CollegeExplorer />
+        </section>
+
+        {/* ── Seat Types / Quotas ───────────────────────────────────────── */}
+        <section className="relative mx-auto w-full max-w-6xl px-6 py-20">
+          <div className="text-center mb-16">
+            <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-emerald-600 dark:text-emerald-400 mb-3">Seat Types</p>
+            <h2 className="text-4xl sm:text-5xl font-bold tracking-tight text-slate-900 dark:text-white mb-4">
+              Understand Every Quota
+            </h2>
+            <p className="text-slate-500 dark:text-slate-400 max-w-xl mx-auto">
+              NEET counselling spans multiple counselling authorities and seat categories — here&apos;s how they break down.
+            </p>
+          </div>
+
+          <QuotasGrid />
         </section>
 
         {/* ── Trust / Why section ────────────────────────────────────────── */}
@@ -361,6 +439,81 @@ export default function HomePage() {
           </div>
         </section>
 
+        {/* ── Counsellor Consultation ───────────────────────────────────── */}
+        <section className="relative mx-auto w-full max-w-6xl px-6 py-20">
+          <div className="relative overflow-hidden glass rounded-3xl border border-slate-200 dark:border-transparent shadow-sm dark:shadow-none">
+            <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+              <div className="h-64 w-96 rounded-full bg-cyan-500/12 blur-[80px]" />
+            </div>
+            <div className="relative grid gap-10 px-8 py-14 sm:px-12 lg:grid-cols-[1.2fr_1fr] lg:items-center">
+              <div>
+                <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-cyan-600 dark:text-cyan-400 mb-3">Talk To A Counsellor</p>
+                <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-slate-900 dark:text-white mb-4">
+                  Get 1:1 Guidance From Our Admission Experts
+                </h2>
+                <p className="text-slate-500 dark:text-slate-400 max-w-md mb-8">
+                  Speak directly with a Medical Safar counsellor about your rank, budget, and college shortlist —
+                  no bots, no waiting queues.
+                </p>
+                <div className="flex flex-col gap-3 sm:flex-row">
+                  <a
+                    href={`tel:${CONTACT_PHONE_E164}`}
+                    className="group inline-flex items-center justify-center gap-2 rounded-2xl bg-emerald-500 px-7 py-3.5 text-sm font-bold text-slate-950 transition-all duration-300 hover:-translate-y-0.5 hover:bg-emerald-400 hover:shadow-[0_0_40px_rgba(16,185,129,0.45)]"
+                  >
+                    <Phone className="h-4 w-4" />
+                    Call {CONTACT_PHONE_DISPLAY}
+                  </a>
+                  <a
+                    href={CONTACT_WHATSAPP_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center justify-center gap-2 rounded-2xl border border-slate-300 dark:border-white/10 bg-slate-100/70 dark:bg-white/5 px-7 py-3.5 text-sm font-semibold text-slate-600 dark:text-slate-300 backdrop-blur-md transition-all duration-200 hover:border-slate-400 dark:hover:border-white/20 hover:bg-slate-200/60 dark:hover:bg-white/10 hover:text-slate-900 dark:hover:text-white"
+                  >
+                    <MessageCircle className="h-4 w-4" />
+                    WhatsApp Us
+                  </a>
+                </div>
+              </div>
+
+              <div className="flex flex-col gap-4 rounded-2xl border border-slate-200 dark:border-white/[0.07] bg-white/60 dark:bg-white/[0.03] p-6">
+                <div className="flex items-start gap-3">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-emerald-500/20 bg-emerald-500/10">
+                    <Phone className="h-4 w-4 text-emerald-500 dark:text-emerald-400" strokeWidth={1.6} />
+                  </div>
+                  <div>
+                    <p className="text-xs font-bold uppercase tracking-wide text-slate-400 dark:text-slate-500">Phone / WhatsApp</p>
+                    <a href={`tel:${CONTACT_PHONE_E164}`} className="text-sm font-semibold text-slate-900 dark:text-white hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">
+                      {CONTACT_PHONE_DISPLAY}
+                    </a>
+                  </div>
+                </div>
+                <div className="flex items-start gap-3">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-cyan-500/20 bg-cyan-500/10">
+                    <Mail className="h-4 w-4 text-cyan-500 dark:text-cyan-400" strokeWidth={1.6} />
+                  </div>
+                  <div>
+                    <p className="text-xs font-bold uppercase tracking-wide text-slate-400 dark:text-slate-500">Email</p>
+                    <a href={`mailto:${CONTACT_EMAIL}`} className="text-sm font-semibold text-slate-900 dark:text-white hover:text-cyan-600 dark:hover:text-cyan-400 transition-colors break-all">
+                      {CONTACT_EMAIL}
+                    </a>
+                  </div>
+                </div>
+                <div className="flex items-start gap-3">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-violet-500/20 bg-violet-500/10">
+                    <MapPin className="h-4 w-4 text-violet-500 dark:text-violet-400" strokeWidth={1.6} />
+                  </div>
+                  <div>
+                    <p className="text-xs font-bold uppercase tracking-wide text-slate-400 dark:text-slate-500">Office</p>
+                    <p className="text-sm font-medium leading-relaxed text-slate-600 dark:text-slate-300">
+                      {CONTACT_ADDRESS}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
         {/* ── FAQ ────────────────────────────────────────────────────────── */}
         <section id="faq" className="relative mx-auto w-full max-w-3xl px-6 py-20">
           <div className="text-center mb-14">
@@ -369,19 +522,7 @@ export default function HomePage() {
             <p className="text-slate-500 dark:text-slate-400 text-sm">Everything you need to know about NEET rank prediction and counseling.</p>
           </div>
 
-          <div className="space-y-2">
-            {faqs.map(({ q, a }, i) => (
-              <details key={i} className="group glass rounded-2xl overflow-hidden border border-slate-200 dark:border-transparent shadow-sm dark:shadow-none">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-6 py-5 text-sm font-semibold text-slate-900 dark:text-white hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors [&::-webkit-details-marker]:hidden">
-                  <h3 className="text-left">{q}</h3>
-                  <ChevronDown className="h-4 w-4 shrink-0 text-slate-400 dark:text-slate-500 transition-transform duration-200 group-open:rotate-180" />
-                </summary>
-                <div className="px-6 pb-6 pt-0">
-                  <p className="text-sm leading-relaxed text-slate-500 dark:text-slate-400">{a}</p>
-                </div>
-              </details>
-            ))}
-          </div>
+          <FAQAccordion />
         </section>
 
         {/* ── Bottom CTA ─────────────────────────────────────────────────── */}
@@ -417,12 +558,7 @@ export default function HomePage() {
         </section>
       </main>
 
-      {/* ── Footer ───────────────────────────────────────────────────────── */}
-      <footer className="relative z-10 border-t border-slate-200 dark:border-white/[0.05] py-8 text-center text-xs text-slate-400 dark:text-slate-600">
-        © 2026 Medical Safar. All rights reserved.
-        <span className="mx-3 opacity-30">·</span>
-        <a href="https://www.medicalsafar.com" className="hover:text-slate-400 transition-colors">medicalsafar.com</a>
-      </footer>
+      <SiteFooter />
     </div>
   );
 }

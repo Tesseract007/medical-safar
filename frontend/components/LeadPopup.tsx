@@ -227,11 +227,13 @@ export default function LeadPopup() {
                             id="lead-course"
                             value={course}
                             onChange={(e) => setCourse(e.target.value)}
-                            className="w-full appearance-none rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/[0.04] px-4 py-3 pr-10 text-sm font-medium text-slate-900 dark:text-white outline-none focus:border-emerald-500/50 focus:bg-white dark:focus:bg-white/[0.07] focus:ring-2 focus:ring-emerald-500/15 transition-all cursor-pointer"
+                            className="w-full appearance-none rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/[0.04] px-4 py-3 pr-10 text-sm font-medium text-slate-900 dark:text-white outline-none focus:border-emerald-500/50 focus:bg-white dark:focus:bg-slate-900 focus:ring-2 focus:ring-emerald-500/15 transition-all cursor-pointer"
                           >
-                            <option value="">Select a course</option>
+                            <option value="" className="bg-white text-slate-900 dark:bg-slate-900 dark:text-slate-100">
+                              Select a course
+                            </option>
                             {COURSE_OPTIONS.map((opt) => (
-                              <option key={opt} value={opt}>
+                              <option key={opt} value={opt} className="bg-white text-slate-900 dark:bg-slate-900 dark:text-slate-100">
                                 {opt}
                               </option>
                             ))}

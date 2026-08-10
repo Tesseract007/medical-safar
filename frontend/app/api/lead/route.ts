@@ -5,17 +5,25 @@ interface LeadPayload {
   phone: string;
   email?: string;
   course?: string;
+  subject?: string;
 }
 
 function formatTelegramMessage(payload: LeadPayload, timestamp: string): string {
-  return (
-    `🚨 *NEW LEAD RECEIVED* 🚨\n` +
-    `• Name: ${payload.name}\n` +
-    `• Phone: ${payload.phone}\n` +
-    `• Email: ${payload.email || "N/A"}\n` +
-    `• Course: ${payload.course || "Not specified"}\n` +
-    `• Time: ${timestamp}`
-  );
+  const lines = [
+    `🚨 *NEW LEAD RECEIVED* 🚨`,
+    `• Name: ${payload.name}`,
+    `• Phone: ${payload.phone}`,
+    `• Email: ${payload.email || "N/A"}`,
+    `• Course: ${payload.course || "Not specified"}`,
+  ];
+
+  if (payload.subject) {
+    lines.push(`• Subject: ${payload.subject}`);
+  }
+
+  lines.push(`• Time: ${timestamp}`);
+
+  return lines.join("\n");
 }
 
 async function dispatchToTelegram(telegramMessage: string): Promise<void> {
@@ -59,6 +67,7 @@ export async function POST(req: NextRequest) {
   const phone = (body.phone || "").trim();
   const email = (body.email || "").trim();
   const course = (body.course || "").trim();
+  const subject = (body.subject || "").trim();
 
   if (!name || !phone) {
     return NextResponse.json(
@@ -73,7 +82,7 @@ export async function POST(req: NextRequest) {
     timeZone: "Asia/Kolkata",
   });
 
-  const telegramMessage = formatTelegramMessage({ name, phone, email, course }, timestamp);
+  const telegramMessage = formatTelegramMessage({ name, phone, email, course, subject }, timestamp);
 
   try {
     await dispatchToTelegram(telegramMessage);

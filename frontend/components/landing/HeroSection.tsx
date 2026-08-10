@@ -3,7 +3,7 @@
 import { useRef } from "react";
 import { motion, useInView } from "framer-motion";
 import Link from "next/link";
-import { ArrowRight, Sparkles, Zap, Users, Database } from "lucide-react";
+import { ArrowRight, Sparkles, Zap, Users, Database, Calculator } from "lucide-react";
 
 // ---------------------------------------------------------------------------
 // Animation variants
@@ -201,12 +201,13 @@ export default function HeroSection() {
           <ArrowRight className="h-4 w-4 relative transition-transform duration-200 group-hover:translate-x-1" />
         </Link>
 
-        <a
-          href="#how-it-works"
+        <Link
+          href="/dashboard"
           className="inline-flex items-center gap-2 rounded-2xl border border-slate-300 dark:border-white/10 bg-slate-100/70 dark:bg-white/5 px-9 py-4 text-sm font-semibold text-slate-600 dark:text-slate-300 backdrop-blur-md transition-all duration-200 hover:border-slate-400 dark:hover:border-white/20 hover:bg-slate-200/60 dark:hover:bg-white/10 hover:text-slate-900 dark:hover:text-white"
         >
-          See how it works
-        </a>
+          <Calculator className="h-4 w-4" />
+          Calculate Rank
+        </Link>
       </motion.div>
 
       {/* ── Scroll-reactive particle stats ── */}

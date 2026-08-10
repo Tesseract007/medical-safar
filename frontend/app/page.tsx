@@ -17,6 +17,7 @@ import HeroSection from "@/components/landing/HeroSection";
 import PremiumThemeToggle from "@/components/landing/PremiumThemeToggle";
 import FloatingCollegeMarquee from "@/components/landing/FloatingCollegeMarquee";
 import FeatureShowcase from "@/components/landing/FeatureShowcase";
+import LeadPopup from "@/components/LeadPopup";
 
 // ---------------------------------------------------------------------------
 // SEO Metadata
@@ -182,6 +183,9 @@ export default function HomePage() {
 
       {/* JSON-LD */}
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+
+      {/* Timed lead-capture modal — auto-opens 5s after load, once per session */}
+      <LeadPopup />
 
       {/* ── Ambient background layer ─────────────────────────────────────── */}
       <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden">

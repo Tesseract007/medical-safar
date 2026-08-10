@@ -22,6 +22,7 @@ const Cutoff = require("./models/Cutoff");
 const User = require("./models/User");
 const Razorpay = require("razorpay");
 const aiCounselorRouter = require("./routes/aiCounselor");
+const leadsRouter = require("./routes/leads");
 const { verifyBearerToken } = require("./middleware/authMiddleware");
 
 dotenv.config();
@@ -68,6 +69,8 @@ app.use("/api/payment", verifyBearerToken);
 app.use("/api/ai", verifyBearerToken);
 
 app.use("/api/ai", aiCounselorRouter);
+// Public — anonymous landing-page visitors submit leads before signing in.
+app.use("/api/leads", leadsRouter);
 
 app.get("/", (req, res) => {
   res.json({ message: "NEET Platform API is running" });

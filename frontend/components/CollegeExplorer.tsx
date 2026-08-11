@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import Image from "next/image";
-import { Search, MapPin, Building2, X, CheckCircle2, Loader2 } from "lucide-react";
+import { Search, MapPin, Building2, X, CheckCircle2, Loader2, MessageCircle } from "lucide-react";
 import SpotlightCard from "@/components/SpotlightCard";
 
 // ---------------------------------------------------------------------------
@@ -502,6 +502,28 @@ export default function CollegeExplorer() {
             <CollegeCard key={college.name} college={college} onEnquire={setEnquiryCollege} />
           ))}
         </AnimatePresence>
+
+        {/* Always-visible CTA card — fills the trailing grid slot */}
+        <SpotlightCard className="flex flex-col items-center justify-center text-center p-6 h-full">
+          <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl border border-emerald-500/20 bg-emerald-500/10">
+            <Building2 className="h-6 w-6 text-emerald-600 dark:text-emerald-400" strokeWidth={1.5} />
+          </div>
+          <h3 className="mb-2 text-base font-semibold text-slate-900 dark:text-white">
+            Explore 700+ More Colleges
+          </h3>
+          <p className="text-sm leading-relaxed text-slate-500 dark:text-slate-400">
+            Get complete fee structures, real cutoffs, and personalized admission guidance for all medical colleges across India.
+          </p>
+          <a
+            href="https://wa.me/919110427826?text=Hi,%20I%20wanted%20counselling%20for%20Medical%20Colleges"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-6 flex w-full max-w-[200px] items-center justify-center gap-2 px-4 py-3 rounded-xl bg-[#25D366] hover:bg-[#1EBE5D] text-white font-semibold transition-all hover:scale-[1.02] active:scale-95 shadow-[0_0_15px_rgba(37,211,102,0.2)]"
+          >
+            <MessageCircle className="h-4 w-4" />
+            Contact Us on WhatsApp
+          </a>
+        </SpotlightCard>
       </motion.div>
 
       {filtered.length === 0 && (

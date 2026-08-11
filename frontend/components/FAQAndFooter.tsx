@@ -37,6 +37,26 @@ const FAQS = [
     q: "Do you provide personalized counseling assistance?",
     a: "White Coat subscribers get access to our AI Counseling Assistant — a RAG-powered chatbot trained on official MCC counseling rules, state authority guidelines, and historical round data. It can answer nuanced questions about stray vacancy rounds, upgrade chances, reporting procedures, and branch-specific cutoffs. Expert counselors are also available directly on WhatsApp for one-on-one guidance.",
   },
+  {
+    q: "Do you guarantee an MBBS seat?",
+    a: "No — and you should be cautious of anyone who does. Seats are allotted by KEA, MCC and the colleges strictly on NEET merit, category and the rules of each round. What we guarantee is honest guidance, accurate information and full support through registration, choice-filling and documentation.",
+  },
+  {
+    q: "Is NEET-UG compulsory for all these colleges?",
+    a: "Yes. A valid NEET-UG score is mandatory for every MBBS and BDS seat in India — government, private, deemed, management and NRI alike. There is no medical admission without NEET. We help you use that score in the right counselling route.",
+  },
+  {
+    q: "When should we start the process?",
+    a: "The moment your NEET result is out — ideally before. Domicile, income, caste and other certificates take time, and counselling windows are short. An early call helps you keep your documents and shortlist ready so you never miss a round.",
+  },
+  {
+    q: "What's the difference between state, deemed and management seats?",
+    a: "State (KEA) seats have the lowest fees and are mostly for Karnataka-domicile students. Deemed seats are filled by MCC and open to all states at higher fees. Management seats sit in between, allotted through the KEA agreement or college rounds. We break down the exact fee slab and eligibility for each college on its page.",
+  },
+  {
+    q: "Are you affiliated with these colleges?",
+    a: "No. Medical Safar is an independent counselling firm and is not officially affiliated with any college or university listed here. All names and logos belong to their respective institutions and are used for informational reference only.",
+  },
 ];
 
 // ---------------------------------------------------------------------------
@@ -94,18 +114,43 @@ function FAQItem({
 
 export function FAQAccordion() {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
+  const [visibleCount, setVisibleCount] = useState(4);
+
+  const visibleFaqs = FAQS.slice(0, visibleCount);
 
   return (
-    <div className="space-y-2">
-      {FAQS.map(({ q, a }, i) => (
-        <FAQItem
-          key={q}
-          q={q}
-          a={a}
-          isOpen={openIndex === i}
-          onToggle={() => setOpenIndex((prev) => (prev === i ? null : i))}
-        />
-      ))}
+    <div>
+      <motion.div layout className="space-y-2">
+        <AnimatePresence initial={false}>
+          {visibleFaqs.map(({ q, a }, i) => (
+            <motion.div
+              key={q}
+              layout
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.3, ease: "easeOut" }}
+            >
+              <FAQItem
+                q={q}
+                a={a}
+                isOpen={openIndex === i}
+                onToggle={() => setOpenIndex((prev) => (prev === i ? null : i))}
+              />
+            </motion.div>
+          ))}
+        </AnimatePresence>
+      </motion.div>
+
+      {visibleCount < FAQS.length && (
+        <button
+          type="button"
+          onClick={() => setVisibleCount((prev) => prev + 4)}
+          className="bg-white/5 hover:bg-white/10 border border-white/10 text-sm font-medium px-6 py-2 rounded-full transition-all mt-6 mx-auto block"
+        >
+          View More
+        </button>
+      )}
     </div>
   );
 }

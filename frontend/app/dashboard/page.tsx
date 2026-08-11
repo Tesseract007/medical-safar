@@ -3,7 +3,7 @@
 import { useState, useMemo, useRef, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { Download, LogOut, Bookmark, TrendingUp, Lock, Repeat, MessageCircle, Sparkles, Info } from "lucide-react";
+import { Download, LogOut, Bookmark, TrendingUp, Lock, Repeat, MessageCircle, Sparkles, Info, ArrowLeft } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useSession, signIn, signOut } from "next-auth/react";
 import OnboardingModal from "@/components/OnboardingModal";
@@ -727,8 +727,16 @@ function Navbar() {
       }}
     >
       <div className="mx-auto flex h-16 max-w-5xl w-full items-center justify-between px-4 md:px-8">
-        {/* Left side: logo + optional White Coat badge */}
+        {/* Left side: back button + logo + optional White Coat badge */}
         <div className="flex items-center gap-3">
+          <Link
+            href="/"
+            aria-label="Back to home"
+            className="flex items-center justify-center w-10 h-10 mr-4 rounded-full bg-white/5 dark:bg-white/5 border border-white/10 dark:border-white/10 hover:bg-white/10 hover:scale-105 active:scale-95 transition-all text-slate-300 hover:text-white"
+          >
+            <ArrowLeft className="h-4 w-4" />
+          </Link>
+
           <Link href="/" className="flex-shrink-0">
             <Image
               src="/assets/medicalsafar-logo-light.svg"

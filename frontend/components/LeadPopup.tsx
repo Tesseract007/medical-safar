@@ -2,15 +2,27 @@
 
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Phone, X, CheckCircle2, Loader2 } from "lucide-react";
+import { Phone, Mail, MessageCircle, X, CheckCircle2, Loader2 } from "lucide-react";
+import { CONTACT_PHONE_E164, CONTACT_EMAIL, CONTACT_WHATSAPP_URL } from "@/components/FAQAndFooter";
 
 // ---------------------------------------------------------------------------
 // Config
 // ---------------------------------------------------------------------------
 
-const SESSION_KEY = "leadPopupDismissed";
-const AUTO_OPEN_DELAY_MS = 5_000;
 const AUTO_CLOSE_AFTER_SUCCESS_MS = 2_500;
+const AUTO_OPEN_DELAY_MS = 5_000;
+const AUTO_OPEN_SESSION_KEY = "counsellingPopupShown";
+const MANUAL_OPEN_EVENT = "lead-popup:open";
+
+/**
+ * Opens the LeadPopup from anywhere in the app (e.g. a Hero CTA), regardless
+ * of whether the once-per-session auto-trigger has already fired.
+ */
+export function openLeadPopup() {
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new Event(MANUAL_OPEN_EVENT));
+  }
+}
 
 const COURSE_OPTIONS = [
   "MBBS",
@@ -44,13 +56,27 @@ export default function LeadPopup() {
   const isPhoneValid = /^[6-9]\d{9}$/.test(phone.trim());
   const isFormValid = isNameValid && isPhoneValid && consent;
 
-  // ── Auto-open trigger ────────────────────────────────────────────────────
+  // ── Auto-open trigger — fires once per browser session, 5s after mount ──
   useEffect(() => {
     if (typeof window === "undefined") return;
-    if (sessionStorage.getItem(SESSION_KEY)) return;
+    if (sessionStorage.getItem(AUTO_OPEN_SESSION_KEY)) return;
 
-    const timer = setTimeout(() => setIsOpen(true), AUTO_OPEN_DELAY_MS);
+    const timer = setTimeout(() => {
+      setIsOpen(true);
+      sessionStorage.setItem(AUTO_OPEN_SESSION_KEY, "true");
+    }, AUTO_OPEN_DELAY_MS);
+
     return () => clearTimeout(timer);
+  }, []);
+
+  // ── Manual open trigger — always opens, regardless of auto-trigger state ──
+  useEffect(() => {
+    function handleManualOpen() {
+      setStep("form");
+      setIsOpen(true);
+    }
+    window.addEventListener(MANUAL_OPEN_EVENT, handleManualOpen);
+    return () => window.removeEventListener(MANUAL_OPEN_EVENT, handleManualOpen);
   }, []);
 
   // ── Auto-close after success ─────────────────────────────────────────────
@@ -62,9 +88,6 @@ export default function LeadPopup() {
 
   function dismiss() {
     setIsOpen(false);
-    if (typeof window !== "undefined") {
-      sessionStorage.setItem(SESSION_KEY, "1");
-    }
   }
 
   async function handleSubmit() {
@@ -90,7 +113,6 @@ export default function LeadPopup() {
       }
 
       setStep("success");
-      if (typeof window !== "undefined") sessionStorage.setItem(SESSION_KEY, "1");
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "Could not submit. Please try again.");
     } finally {
@@ -277,6 +299,38 @@ export default function LeadPopup() {
                       >
                         {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Submit & Get Guidance"}
                       </button>
+
+                      {/* Direct contact — bypass the form entirely */}
+                      <div className="mt-6 border-t border-white/10 pt-4">
+                        <p className="text-sm text-slate-400">Or reach out directly:</p>
+
+                        <a
+                          href={CONTACT_WHATSAPP_URL}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="flex w-full items-center justify-center gap-2 px-4 py-3 mb-3 mt-3 rounded-xl bg-[#25D366] hover:bg-[#1EBE5D] text-white font-semibold transition-all hover:scale-[1.02] active:scale-95 shadow-[0_0_15px_rgba(37,211,102,0.4)]"
+                        >
+                          <MessageCircle className="w-4 h-4" />
+                          Chat on WhatsApp
+                        </a>
+
+                        <div className="flex flex-col sm:flex-row gap-3">
+                          <a
+                            href={`tel:${CONTACT_PHONE_E164}`}
+                            className="flex-1 flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-white/5 dark:bg-white/5 border border-white/10 dark:border-white/10 text-sm font-medium transition-all hover:bg-emerald-500/20 hover:text-emerald-400 hover:border-emerald-500/30 active:scale-95"
+                          >
+                            <Phone className="w-4 h-4" />
+                            +91 91104 27826
+                          </a>
+                          <a
+                            href={`mailto:${CONTACT_EMAIL}`}
+                            className="flex-1 flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-white/5 dark:bg-white/5 border border-white/10 dark:border-white/10 text-sm font-medium transition-all hover:bg-emerald-500/20 hover:text-emerald-400 hover:border-emerald-500/30 active:scale-95"
+                          >
+                            <Mail className="w-4 h-4" />
+                            Email Us
+                          </a>
+                        </div>
+                      </div>
                     </div>
                   </motion.div>
                 )}

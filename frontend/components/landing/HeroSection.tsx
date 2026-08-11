@@ -3,7 +3,8 @@
 import { useRef } from "react";
 import { motion, useInView } from "framer-motion";
 import Link from "next/link";
-import { ArrowRight, Sparkles, Zap, Users, Database, Calculator } from "lucide-react";
+import { ArrowRight, Sparkles, Zap, Users, Database, Headphones } from "lucide-react";
+import { openLeadPopup } from "@/components/LeadPopup";
 
 // ---------------------------------------------------------------------------
 // Animation variants
@@ -198,6 +199,18 @@ export default function HeroSection() {
           variants={fadeUp}
           className="mt-12 flex flex-col items-center gap-4 sm:flex-row sm:justify-center"
         >
+          <motion.button
+            type="button"
+            onClick={() => openLeadPopup()}
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.95 }}
+            transition={{ type: "spring", stiffness: 400, damping: 17 }}
+            className="inline-flex items-center gap-2 rounded-2xl border border-white/20 dark:border-white/10 bg-white/5 dark:bg-white/10 px-9 py-4 text-sm font-semibold text-slate-700 dark:text-slate-200 backdrop-blur-md transition-colors duration-200 hover:bg-white/10 dark:hover:bg-white/20"
+          >
+            <Headphones className="h-4 w-4" />
+            Talk to a Counsellor
+          </motion.button>
+
           <Link
             href="/dashboard"
             className="group relative inline-flex items-center gap-2.5 overflow-hidden rounded-2xl bg-emerald-500 px-9 py-4 text-sm font-bold text-slate-950 transition-all duration-300 hover:-translate-y-1 hover:bg-emerald-400 hover:shadow-[0_0_50px_rgba(16,185,129,0.55)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-500"
@@ -206,14 +219,6 @@ export default function HeroSection() {
             <Zap className="h-4 w-4 relative" />
             <span className="relative">Predict My Rank — Free</span>
             <ArrowRight className="h-4 w-4 relative transition-transform duration-200 group-hover:translate-x-1" />
-          </Link>
-
-          <Link
-            href="/dashboard"
-            className="inline-flex items-center gap-2 rounded-2xl border border-slate-300 dark:border-white/10 bg-slate-100/70 dark:bg-white/5 px-9 py-4 text-sm font-semibold text-slate-600 dark:text-slate-300 backdrop-blur-md transition-all duration-200 hover:border-slate-400 dark:hover:border-white/20 hover:bg-slate-200/60 dark:hover:bg-white/10 hover:text-slate-900 dark:hover:text-white"
-          >
-            <Calculator className="h-4 w-4" />
-            Calculate Rank
           </Link>
         </motion.div>
 

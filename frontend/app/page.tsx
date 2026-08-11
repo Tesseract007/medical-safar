@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import Image from "next/image";
 import {
   Brain,
   TableProperties,
@@ -21,7 +20,7 @@ import {
   MessageCircle,
 } from "lucide-react";
 import HeroSection from "@/components/landing/HeroSection";
-import PremiumThemeToggle from "@/components/landing/PremiumThemeToggle";
+import Header from "@/components/Header";
 import FloatingCollegeMarquee from "@/components/landing/FloatingCollegeMarquee";
 import FeatureShowcase from "@/components/landing/FeatureShowcase";
 import LeadPopup from "@/components/LeadPopup";
@@ -30,6 +29,8 @@ import AdmissionJourney from "@/components/AdmissionJourney";
 import { PathwaysGrid, QuotasGrid } from "@/components/PathwaysAndQuotas";
 import SpotlightCard from "@/components/SpotlightCard";
 import OfficeMap from "@/components/OfficeMap";
+import AboutContent from "@/components/AboutContent";
+import BackToTop from "@/components/BackToTop";
 import { Marquee } from "@/components/ui/marquee";
 import { BentoGrid, BentoGridItem } from "@/components/ui/bento-grid";
 import {
@@ -186,7 +187,18 @@ const trustBarStats = [
   { icon: Users,    value: "1:1",  label: "Personal Counsellor" },
 ];
 
-const TRUST_COLLEGES = ["CMC Vellore", "KMC Manipal", "Amrita", "St. John's", "JSS"];
+const TRUST_COLLEGES = [
+  "CMC Vellore",
+  "KMC Manipal",
+  "Amrita School of Medicine",
+  "St. John's",
+  "JSS Medical College",
+  "Rajarajeswari Medical College",
+  "Ramaiah Medical College",
+  "Bangalore Medical College (BMCRI)",
+  "Kempegowda Institute (KIMS)",
+  "Vydehi Institute",
+];
 
 // ---------------------------------------------------------------------------
 // Page
@@ -200,8 +212,10 @@ export default function HomePage() {
       {/* JSON-LD */}
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 
-      {/* Timed lead-capture modal — auto-opens 5s after load, once per session */}
+      {/* Lead-capture modal — auto-opens 5s after load (once per session), or on demand via CTAs like Hero's "Talk to a Counsellor" */}
       <LeadPopup />
+
+      <BackToTop />
 
       {/* ── Ambient background layer ─────────────────────────────────────── */}
       <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
@@ -225,67 +239,9 @@ export default function HomePage() {
       {/*
         Fixed header — sticky fails here because the page root had overflow-x-hidden
         which creates a new scroll container that breaks sticky positioning.
-        We use fixed + a 64px layout spacer below to preserve document flow.
+        Header renders itself fixed + includes its own 64px layout spacer.
       */}
-      <header
-        className="fixed top-0 left-0 w-full z-50 backdrop-blur-2xl transition-colors duration-300"
-        style={{
-          background:   "color-mix(in srgb, var(--background) 82%, transparent)",
-          borderBottom: "1px solid color-mix(in srgb, var(--border) 100%, transparent)",
-          boxShadow:    "0 1px 0 0 color-mix(in srgb, var(--accent-emerald) 8%, transparent), 0 4px 20px -4px color-mix(in srgb, var(--background) 60%, transparent)",
-          willChange:   "transform",
-          transform:    "translateZ(0)",
-        }}
-      >
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
-          {/* Logo — light version for dark bg, dark version for light bg */}
-          <Link href="/" className="flex-shrink-0">
-            <Image
-              src="/assets/medicalsafar-logo-dark.svg"
-              alt="Medical Safar"
-              width={168}
-              height={32}
-              className="h-8 w-auto block dark:hidden"
-            />
-            <Image
-              src="/assets/medicalsafar-logo-light.svg"
-              alt="Medical Safar"
-              width={168}
-              height={32}
-              className="h-8 w-auto hidden dark:block"
-            />
-          </Link>
-
-          <nav className="hidden sm:flex items-center gap-7 text-sm text-slate-500 dark:text-slate-400">
-            <a href="#how-it-works" className="hover:text-emerald-600 dark:hover:text-white transition-colors">How it works</a>
-            <a href="#features"     className="hover:text-emerald-600 dark:hover:text-white transition-colors">Features</a>
-            <a href="#faq"          className="hover:text-emerald-600 dark:hover:text-white transition-colors">FAQ</a>
-          </nav>
-
-          <div className="flex items-center gap-3">
-            {/* Premium theme toggle */}
-            <PremiumThemeToggle />
-
-            <Link
-              href="/login"
-              className="inline-flex items-center gap-2 rounded-xl border border-black/[0.09] dark:border-white/10 bg-black/[0.04] dark:bg-white/5 px-4 py-2 text-sm font-semibold text-slate-700 dark:text-slate-200 backdrop-blur-sm transition-all hover:border-emerald-500/40 hover:bg-emerald-500/10 hover:text-emerald-600 dark:hover:text-emerald-400"
-            >
-              Sign in
-            </Link>
-
-            <a
-              href="#contact"
-              className="inline-flex items-center gap-2 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white px-5 py-2.5 text-sm font-medium transition-all hover:scale-105 active:scale-95"
-            >
-              Contact Us
-            </a>
-          </div>
-        </div>
-      </header>
-
-      {/* Layout spacer — exactly matches the fixed header height (h-16 = 64px)
-          so the hero content starts below the header, not behind it. */}
-      <div className="h-16 shrink-0" aria-hidden="true" />
+      <Header />
 
       {/* ── Main content ─────────────────────────────────────────────────── */}
       <main className="relative z-10 flex flex-1 flex-col">
@@ -345,7 +301,7 @@ export default function HomePage() {
         <FloatingCollegeMarquee />
 
         {/* ── Guidance Streams ────────────────────────────────────────────── */}
-        <section className="relative mx-auto w-full max-w-6xl px-6 py-20">
+        <section id="guidance-streams" className="relative mx-auto w-full max-w-6xl px-6 py-20">
           <div className="text-center mb-16">
             <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-emerald-600 dark:text-emerald-400 mb-3">Guidance Streams</p>
             <h2 className="text-4xl sm:text-5xl font-bold tracking-tight text-slate-900 dark:text-white mb-4">
@@ -430,7 +386,7 @@ export default function HomePage() {
         </section>
 
         {/* ── College Explorer — interactive, filterable ───────────────────── */}
-        <section className="relative mx-auto w-full max-w-6xl px-6 py-20">
+        <section id="explorer" className="relative mx-auto w-full max-w-6xl px-6 py-20">
           <div className="text-center mb-12">
             <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-violet-600 dark:text-violet-400 mb-3">Explore</p>
             <h2 className="text-4xl sm:text-5xl font-bold tracking-tight text-slate-900 dark:text-white mb-4">
@@ -457,6 +413,11 @@ export default function HomePage() {
           </div>
 
           <QuotasGrid />
+        </section>
+
+        {/* ── About ──────────────────────────────────────────────────────── */}
+        <section id="about" className="relative w-full">
+          <AboutContent />
         </section>
 
         {/* ── Trust / Why section ────────────────────────────────────────── */}

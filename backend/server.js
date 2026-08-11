@@ -122,9 +122,9 @@ app.get("/api/users/profile", async (req, res) => {
 
 // PUT /api/users/profile
 // Upserts the user profile and marks isProfileComplete: true.
-// Body: { email, name, homeState, category, targetBranch }
+// Body: { email, name, homeState, category, targetBranch, phoneNumber }
 app.put("/api/users/profile", async (req, res) => {
-  const { email, name, homeState, category, targetBranch } = req.body;
+  const { email, name, homeState, category, targetBranch, phoneNumber } = req.body;
 
   if (!email) {
     return res.status(400).json({ error: "email is required." });
@@ -139,6 +139,7 @@ app.put("/api/users/profile", async (req, res) => {
           homeState,
           category,
           targetBranch,
+          phoneNumber: phoneNumber || undefined,
           isProfileComplete: true,
         },
       },

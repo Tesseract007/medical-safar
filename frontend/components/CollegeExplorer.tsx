@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import Image from "next/image";
 import { Search, MapPin, Building2, X, CheckCircle2, Loader2 } from "lucide-react";
 import SpotlightCard from "@/components/SpotlightCard";
 
@@ -19,7 +20,11 @@ interface CollegeData {
   establishedYear: number;
   quotas: Quota[];
   fees: Partial<Record<Quota, string>>; // annual, indicative
+  imageUrl: string;
 }
+
+const GENERAL_IMAGE_URL =
+  "https://images.unsplash.com/photo-1581056771107-24ca5f033842?q=80&w=2940&auto=format&fit=crop";
 
 const COLLEGES: CollegeData[] = [
   {
@@ -29,6 +34,7 @@ const COLLEGES: CollegeData[] = [
     establishedYear: 1963,
     quotas: ["Govt", "Mgmt"],
     fees: { Govt: "₹60K/yr", Mgmt: "₹12L/yr" },
+    imageUrl: "https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?q=80&w=2940&auto=format&fit=crop",
   },
   {
     name: "KMC Manipal",
@@ -37,6 +43,7 @@ const COLLEGES: CollegeData[] = [
     establishedYear: 1953,
     quotas: ["MCC", "Mgmt", "NRI"],
     fees: { MCC: "₹10L/yr", Mgmt: "₹24L/yr", NRI: "₹65L/yr" },
+    imageUrl: "https://images.unsplash.com/photo-1541339907198-e08756dedf3f?q=80&w=2940&auto=format&fit=crop",
   },
   {
     name: "Ramaiah Medical College",
@@ -45,6 +52,7 @@ const COLLEGES: CollegeData[] = [
     establishedYear: 1979,
     quotas: ["MCC", "Mgmt", "NRI"],
     fees: { MCC: "₹9L/yr", Mgmt: "₹22L/yr", NRI: "₹58L/yr" },
+    imageUrl: GENERAL_IMAGE_URL,
   },
   {
     name: "JSS Medical College",
@@ -53,6 +61,7 @@ const COLLEGES: CollegeData[] = [
     establishedYear: 1984,
     quotas: ["MCC", "Mgmt", "NRI"],
     fees: { MCC: "₹8.5L/yr", Mgmt: "₹20L/yr", NRI: "₹52L/yr" },
+    imageUrl: GENERAL_IMAGE_URL,
   },
   {
     name: "CMC Vellore",
@@ -61,6 +70,7 @@ const COLLEGES: CollegeData[] = [
     establishedYear: 1900,
     quotas: ["Mgmt", "NRI"],
     fees: { Mgmt: "₹3L/yr", NRI: "₹18L/yr" },
+    imageUrl: "https://images.unsplash.com/photo-1562774053-701939374585?q=80&w=2866&auto=format&fit=crop",
   },
   {
     name: "Sri Ramachandra Medical College",
@@ -69,6 +79,7 @@ const COLLEGES: CollegeData[] = [
     establishedYear: 1985,
     quotas: ["MCC", "Mgmt", "NRI"],
     fees: { MCC: "₹11L/yr", Mgmt: "₹25L/yr", NRI: "₹60L/yr" },
+    imageUrl: GENERAL_IMAGE_URL,
   },
   {
     name: "SRM Medical College",
@@ -77,6 +88,7 @@ const COLLEGES: CollegeData[] = [
     establishedYear: 2013,
     quotas: ["Mgmt", "NRI"],
     fees: { Mgmt: "₹19L/yr", NRI: "₹48L/yr" },
+    imageUrl: GENERAL_IMAGE_URL,
   },
   {
     name: "Grant Medical College",
@@ -85,6 +97,7 @@ const COLLEGES: CollegeData[] = [
     establishedYear: 1845,
     quotas: ["Govt"],
     fees: { Govt: "₹85K/yr" },
+    imageUrl: GENERAL_IMAGE_URL,
   },
   {
     name: "Seth GS Medical College",
@@ -93,6 +106,7 @@ const COLLEGES: CollegeData[] = [
     establishedYear: 1925,
     quotas: ["Govt"],
     fees: { Govt: "₹80K/yr" },
+    imageUrl: GENERAL_IMAGE_URL,
   },
   {
     name: "D Y Patil Medical College",
@@ -101,6 +115,7 @@ const COLLEGES: CollegeData[] = [
     establishedYear: 1996,
     quotas: ["Mgmt", "NRI"],
     fees: { Mgmt: "₹21L/yr", NRI: "₹55L/yr" },
+    imageUrl: GENERAL_IMAGE_URL,
   },
   {
     name: "Amrita School of Medicine",
@@ -109,6 +124,7 @@ const COLLEGES: CollegeData[] = [
     establishedYear: 2002,
     quotas: ["MCC", "Mgmt", "NRI"],
     fees: { MCC: "₹9.5L/yr", Mgmt: "₹23L/yr", NRI: "₹56L/yr" },
+    imageUrl: "https://images.unsplash.com/photo-1523050854058-8df90110c9f1?q=80&w=2940&auto=format&fit=crop",
   },
 ];
 
@@ -343,14 +359,23 @@ function CollegeCard({ college, onEnquire }: { college: CollegeData; onEnquire: 
       transition={{ duration: 0.25, ease: "easeOut" }}
     >
       <SpotlightCard className="overflow-hidden flex flex-col">
-        {/* Image placeholder — gradient banner with initials, no real photo assets available.
-            Lives outside SpotlightCard's own hover/scale transform so its 3D-tilt/zoom
-            treatment (if added later) is not fought over by the spotlight's whileHover. */}
-        <div className="relative h-24 w-full bg-gradient-to-br from-emerald-500/20 via-cyan-500/15 to-violet-500/20 flex items-center justify-center">
-          <span className="text-2xl font-black tracking-tight text-slate-900/70 dark:text-white/70">{initials}</span>
+        {/* Image banner — fixed height, rounded top, zooms subtly on card hover
+            (SpotlightCard's root carries the `group` class this reacts to). */}
+        <div className="relative h-48 w-full overflow-hidden rounded-t-2xl">
+          <Image
+            src={college.imageUrl}
+            alt={`${college.name} campus`}
+            fill
+            style={{ objectFit: "cover" }}
+            className="transition-transform duration-500 group-hover:scale-105"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-black/10 to-transparent" aria-hidden />
           <span className="absolute left-3 top-3 inline-flex items-center gap-1 rounded-full border border-white/30 bg-black/30 backdrop-blur-sm px-2.5 py-1 text-[10px] font-bold text-white">
             <MapPin className="h-3 w-3" />
             {college.city}
+          </span>
+          <span className="absolute right-3 bottom-3 flex h-7 w-7 items-center justify-center rounded-full border border-white/30 bg-black/30 backdrop-blur-sm text-white/90">
+            <span className="text-[10px] font-black tracking-tight">{initials}</span>
           </span>
         </div>
 

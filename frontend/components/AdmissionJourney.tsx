@@ -1,8 +1,9 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { motion, useScroll, useTransform, useMotionValueEvent } from "framer-motion";
+import { motion, useScroll, useMotionValueEvent } from "framer-motion";
 import { FileCheck2, ListChecks, ClipboardList, Compass, Trophy } from "lucide-react";
+import { AnimatedBeam } from "@/components/ui/animated-beam";
 
 // ---------------------------------------------------------------------------
 // Data
@@ -31,7 +32,14 @@ const TOTAL_STEPS = STEPS.length;
 // Step card
 // ---------------------------------------------------------------------------
 
-function StepCard({ step, icon: Icon, title, body, isActive }: JourneyStep & { isActive: boolean }) {
+function StepCard({
+  step,
+  icon: Icon,
+  title,
+  body,
+  isActive,
+  nodeRef,
+}: JourneyStep & { isActive: boolean; nodeRef: React.RefObject<HTMLDivElement | null> }) {
   return (
     <motion.div
       initial={{ opacity: 0, y: 30 }}
@@ -55,7 +63,9 @@ function StepCard({ step, icon: Icon, title, body, isActive }: JourneyStep & { i
         >
           {step}
         </span>
+        {/* Beam anchor node — AnimatedBeam paths connect to the center of this badge */}
         <div
+          ref={nodeRef}
           className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border transition-all duration-300 ${
             isActive
               ? "border-emerald-500/50 bg-emerald-500/20 shadow-[0_0_14px_rgba(16,185,129,0.5)]"
@@ -77,22 +87,28 @@ function StepCard({ step, icon: Icon, title, body, isActive }: JourneyStep & { i
 }
 
 // ---------------------------------------------------------------------------
-// Scroll-reactive timeline
+// Scroll-reactive timeline with AnimatedBeam connectors
 // ---------------------------------------------------------------------------
 
 export default function AdmissionJourney() {
   const containerRef = useRef<HTMLDivElement>(null);
   const [activeSteps, setActiveSteps] = useState<Set<number>>(new Set());
 
-  // Progress beam fills as the section travels through the scroll viewport.
+  // Stable per-step refs — beam anchor points (fixed count, declared explicitly
+  // rather than in a loop so hook identity never changes across renders).
+  const nodeRef0 = useRef<HTMLDivElement>(null);
+  const nodeRef1 = useRef<HTMLDivElement>(null);
+  const nodeRef2 = useRef<HTMLDivElement>(null);
+  const nodeRef3 = useRef<HTMLDivElement>(null);
+  const nodeRef4 = useRef<HTMLDivElement>(null);
+  const nodeRefs = [nodeRef0, nodeRef1, nodeRef2, nodeRef3, nodeRef4];
+
+  // Scroll progress across the section — drives sequential step activation.
   const { scrollYProgress } = useScroll({
     target: containerRef,
     offset: ["start 0.8", "end 0.35"],
   });
 
-  const beamScale = useTransform(scrollYProgress, [0, 1], [0, 1]);
-
-  // Toggle each step's active glow once the beam reaches its position.
   useMotionValueEvent(scrollYProgress, "change", (latest) => {
     const next = new Set<number>();
     for (let i = 0; i < TOTAL_STEPS; i++) {
@@ -107,33 +123,19 @@ export default function AdmissionJourney() {
 
   return (
     <div ref={containerRef} className="relative">
-      {/* Desktop horizontal beam track */}
-      <div
-        className="pointer-events-none hidden sm:block absolute top-10 left-[10%] right-[10%] h-px bg-slate-200 dark:bg-white/10"
-        aria-hidden
-      />
-      <motion.div
-        className="pointer-events-none hidden sm:block absolute top-10 left-[10%] right-[10%] h-px origin-left bg-gradient-to-r from-emerald-500 to-cyan-400"
-        style={{ scaleX: beamScale }}
-        aria-hidden
-      />
-
-      {/* Mobile vertical beam track — left margin */}
-      <div
-        className="pointer-events-none sm:hidden absolute left-4 top-2 bottom-2 w-px bg-slate-200 dark:bg-white/10"
-        aria-hidden
-      />
-      <motion.div
-        className="pointer-events-none sm:hidden absolute left-4 top-2 bottom-2 w-px origin-top bg-gradient-to-b from-emerald-500 to-cyan-400"
-        style={{ scaleY: beamScale }}
-        aria-hidden
-      />
-
-      <div className="grid gap-5 sm:grid-cols-5 relative pl-10 sm:pl-0">
+      <div className="grid gap-5 sm:grid-cols-5 relative">
         {STEPS.map((s, i) => (
-          <StepCard key={s.step} {...s} isActive={activeSteps.has(i)} />
+          <StepCard key={s.step} {...s} isActive={activeSteps.has(i)} nodeRef={nodeRefs[i]} />
         ))}
       </div>
+
+      {/* Beams connecting Step 1 → 2 → 3 → 4 → 5, each a travelling emerald pulse.
+          Declared explicitly (not via .map over the refs array) so no ref value
+          is ever read during render — only the stable ref objects are passed. */}
+      <AnimatedBeam containerRef={containerRef} fromRef={nodeRef0} toRef={nodeRef1} duration={3} delay={0}   pathColor="#94a3b8" pathOpacity={0.25} pathWidth={2} gradientStartColor="#10b981" gradientStopColor="#10b981" />
+      <AnimatedBeam containerRef={containerRef} fromRef={nodeRef1} toRef={nodeRef2} duration={3} delay={0.4} pathColor="#94a3b8" pathOpacity={0.25} pathWidth={2} gradientStartColor="#10b981" gradientStopColor="#10b981" />
+      <AnimatedBeam containerRef={containerRef} fromRef={nodeRef2} toRef={nodeRef3} duration={3} delay={0.8} pathColor="#94a3b8" pathOpacity={0.25} pathWidth={2} gradientStartColor="#10b981" gradientStopColor="#10b981" />
+      <AnimatedBeam containerRef={containerRef} fromRef={nodeRef3} toRef={nodeRef4} duration={3} delay={1.2} pathColor="#94a3b8" pathOpacity={0.25} pathWidth={2} gradientStartColor="#10b981" gradientStopColor="#10b981" />
     </div>
   );
 }

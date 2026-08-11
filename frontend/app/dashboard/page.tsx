@@ -2,6 +2,7 @@
 
 import { useState, useMemo, useRef, useEffect } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { Download, LogOut, Bookmark, TrendingUp, Lock, Repeat, MessageCircle, Sparkles, Info } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useSession, signIn, signOut } from "next-auth/react";
@@ -544,10 +545,12 @@ function CollegesEmptyState({ filtered }: { filtered: boolean }) {
   return (
     <div className="relative rounded-2xl border border-dashed border-slate-200 dark:border-slate-800 py-20 flex flex-col items-center gap-3 text-center overflow-hidden">
       {/* Watermark — SVG icon at 5% opacity */}
-      <img
+      <Image
         src="/assets/medicalsafar-icon.svg"
         alt=""
         aria-hidden="true"
+        width={192}
+        height={192}
         className="absolute inset-0 m-auto w-48 h-48 select-none pointer-events-none"
         style={{ opacity: 0.05 }}
       />
@@ -635,10 +638,12 @@ function NavbarAuth() {
       >
         {/* Avatar */}
         {user?.image ? (
-          <img
+          <Image
             src={user.image}
             alt={user.name ?? "User"}
             referrerPolicy="no-referrer"
+            width={32}
+            height={32}
             className="h-8 w-8 rounded-full object-cover ring-2 ring-emerald-500/30"
           />
         ) : (
@@ -725,14 +730,18 @@ function Navbar() {
         {/* Left side: logo + optional White Coat badge */}
         <div className="flex items-center gap-3">
           <Link href="/" className="flex-shrink-0">
-            <img
+            <Image
               src="/assets/medicalsafar-logo-light.svg"
               alt="Medical Safar"
+              width={189}
+              height={36}
               className="h-9 w-auto hidden dark:block"
             />
-            <img
+            <Image
               src="/assets/medicalsafar-logo-dark.svg"
               alt="Medical Safar"
+              width={189}
+              height={36}
               className="h-9 w-auto block dark:hidden"
             />
           </Link>
@@ -2154,10 +2163,12 @@ export default function DashboardPage() {
         {/* ── Initial empty state ──────────────────────────────────────── */}
         {!result && !error && !loading && (
           <div className="relative rounded-2xl border border-dashed border-white/[0.07] py-28 text-center overflow-hidden">
-            <img
+            <Image
               src="/assets/medicalsafar-icon.svg"
               alt=""
               aria-hidden="true"
+              width={288}
+              height={288}
               className="absolute inset-0 m-auto w-72 h-72 select-none pointer-events-none"
               style={{ opacity: 0.04 }}
             />

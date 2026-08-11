@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 import { CheckCircle2 } from "lucide-react";
 
@@ -162,10 +163,12 @@ export default function OnboardingModal({ userEmail, userName, bearerToken, onCo
         {/* Header */}
         <div className="px-6 pt-6 pb-5 border-b border-slate-800">
           <div className="flex items-center gap-3 mb-3">
-            <img
+            <Image
               src="/assets/medicalsafar-icon.svg"
               alt=""
               aria-hidden="true"
+              width={32}
+              height={32}
               className="h-8 w-8 opacity-80"
             />
             <span className="text-xs font-semibold uppercase tracking-widest text-emerald-400">

@@ -82,11 +82,7 @@
 /* ── Base ─────────────────────────────────────────────────────────────────── */
 
 html {
-  /* scroll-behavior intentionally omitted from <html> — global smooth scroll
-   * interferes with history.scrollRestoration = "manual" and causes the
-   * browser to drift away from position (0,0) on reload.
-   * Smooth scrolling for in-page anchors is applied via the .smooth-scroll
-   * utility class on individual containers instead. */
+  scroll-behavior: smooth;
 }
 
 /* Use on containers that should scroll smoothly (e.g. anchor-targeted sections) */
@@ -416,3 +412,18 @@ body {
 ::-webkit-scrollbar-track { background: var(--background); }
 ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 3px; }
 ::-webkit-scrollbar-thumb:hover { background: var(--foreground-tertiary); }
+
+/* ── Marquee (infinite scroll strip) ─────────────────────────────────────── */
+
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to   { transform: translateX(calc(-100% - var(--gap))); }
+}
+
+@keyframes marquee-vertical {
+  from { transform: translateY(0); }
+  to   { transform: translateY(calc(-100% - var(--gap))); }
+}
+
+.animate-marquee          { animation: marquee var(--duration) linear infinite; }
+.animate-marquee-vertical { animation: marquee-vertical var(--duration) linear infinite; }

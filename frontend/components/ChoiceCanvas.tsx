@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef } from "react";
+import Image from "next/image";
 import { motion, AnimatePresence, Reorder } from "framer-motion";
 import { GripVertical, X, Download } from "lucide-react";
 
@@ -210,10 +211,12 @@ export default function ChoiceCanvas({
               exit={{ opacity: 0 }}
               className="relative flex flex-col items-center justify-center py-16 text-center overflow-hidden"
             >
-              <img
+              <Image
                 src="/assets/medicalsafar-icon.svg"
                 alt=""
                 aria-hidden="true"
+                width={192}
+                height={192}
                 className="absolute inset-0 m-auto w-48 h-48 select-none pointer-events-none"
                 style={{ opacity: 0.05 }}
               />

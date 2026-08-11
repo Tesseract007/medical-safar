@@ -27,6 +27,11 @@ const nextConfig: NextConfig = {
         protocol: "https",
         hostname: "lh3.googleusercontent.com",
       },
+      {
+        // Unsplash — hero background and College Explorer imagery
+        protocol: "https",
+        hostname: "images.unsplash.com",
+      },
     ],
   },
 

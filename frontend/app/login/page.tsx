@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { signIn } from "next-auth/react";
 import Link from "next/link";
+import Image from "next/image";
 
 export default function LoginPage() {
   const [loading, setLoading] = useState(false);
@@ -25,9 +26,11 @@ export default function LoginPage() {
         {/* Brand */}
         <div className="mb-10 text-center">
           <Link href="/" className="inline-block mb-5">
-            <img
+            <Image
               src="/assets/medicalsafar-logo-light.svg"
               alt="Medical Safar"
+              width={189}
+              height={36}
               className="h-9 w-auto mx-auto"
             />
           </Link>

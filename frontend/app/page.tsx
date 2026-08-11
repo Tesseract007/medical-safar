@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import Image from "next/image";
 import {
   Brain,
   TableProperties,
@@ -28,6 +29,9 @@ import CollegeExplorer from "@/components/CollegeExplorer";
 import AdmissionJourney from "@/components/AdmissionJourney";
 import { PathwaysGrid, QuotasGrid } from "@/components/PathwaysAndQuotas";
 import SpotlightCard from "@/components/SpotlightCard";
+import OfficeMap from "@/components/OfficeMap";
+import { Marquee } from "@/components/ui/marquee";
+import { BentoGrid, BentoGridItem } from "@/components/ui/bento-grid";
 import {
   FAQAccordion,
   SiteFooter,
@@ -177,11 +181,12 @@ const colorMap: Record<string, string> = {
 // ---------------------------------------------------------------------------
 
 const trustBarStats = [
-  { icon: Building2,   value: "12+",  label: "Top Colleges Profiled" },
-  { icon: Landmark,     value: "NEET", label: "KEA · MCC · Mgmt · NRI" },
-  { icon: Wallet,       value: "100%", label: "Fee Transparency" },
-  { icon: Users,        value: "1:1",  label: "Personal Counsellor" },
+  { icon: Landmark, value: "NEET", label: "KEA · MCC · Mgmt · NRI" },
+  { icon: Wallet,   value: "100%", label: "Fee Transparency" },
+  { icon: Users,    value: "1:1",  label: "Personal Counsellor" },
 ];
+
+const TRUST_COLLEGES = ["CMC Vellore", "KMC Manipal", "Amrita", "St. John's", "JSS"];
 
 // ---------------------------------------------------------------------------
 // Page
@@ -235,14 +240,18 @@ export default function HomePage() {
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
           {/* Logo — light version for dark bg, dark version for light bg */}
           <Link href="/" className="flex-shrink-0">
-            <img
+            <Image
               src="/assets/medicalsafar-logo-dark.svg"
               alt="Medical Safar"
+              width={168}
+              height={32}
               className="h-8 w-auto block dark:hidden"
             />
-            <img
+            <Image
               src="/assets/medicalsafar-logo-light.svg"
               alt="Medical Safar"
+              width={168}
+              height={32}
               className="h-8 w-auto hidden dark:block"
             />
           </Link>
@@ -253,7 +262,7 @@ export default function HomePage() {
             <a href="#faq"          className="hover:text-emerald-600 dark:hover:text-white transition-colors">FAQ</a>
           </nav>
 
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-3">
             {/* Premium theme toggle */}
             <PremiumThemeToggle />
 
@@ -263,6 +272,13 @@ export default function HomePage() {
             >
               Sign in
             </Link>
+
+            <a
+              href="#contact"
+              className="inline-flex items-center gap-2 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white px-5 py-2.5 text-sm font-medium transition-all hover:scale-105 active:scale-95"
+            >
+              Contact Us
+            </a>
           </div>
         </div>
       </header>
@@ -279,16 +295,44 @@ export default function HomePage() {
 
         {/* ── Trust Bar ───────────────────────────────────────────────────── */}
         <section className="relative mx-auto w-full max-w-6xl px-6 pb-16">
-          <div className="glass rounded-2xl border border-slate-200 dark:border-transparent shadow-sm dark:shadow-none grid grid-cols-2 divide-x divide-y sm:divide-y-0 divide-slate-200 dark:divide-white/[0.06] sm:grid-cols-4">
-            {trustBarStats.map(({ icon: Icon, value, label }) => (
-              <div key={label} className="flex flex-col items-center gap-2 px-5 py-7 text-center">
-                <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-emerald-500/20 bg-emerald-500/10">
-                  <Icon className="h-4 w-4 text-emerald-500 dark:text-emerald-400" strokeWidth={1.8} />
+          <div className="glass rounded-2xl border border-slate-200 dark:border-transparent shadow-sm dark:shadow-none overflow-hidden">
+            <div className="grid grid-cols-3 divide-x divide-slate-200 dark:divide-white/[0.06]">
+              {trustBarStats.map(({ icon: Icon, value, label }) => (
+                <div key={label} className="flex flex-col items-center gap-2 px-5 py-7 text-center">
+                  <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-emerald-500/20 bg-emerald-500/10">
+                    <Icon className="h-4 w-4 text-emerald-500 dark:text-emerald-400" strokeWidth={1.8} />
+                  </div>
+                  <p className="text-lg font-black tabular-nums text-slate-900 dark:text-white tracking-tight">{value}</p>
+                  <p className="text-[11px] font-medium uppercase tracking-wide text-slate-400 dark:text-slate-500">{label}</p>
                 </div>
-                <p className="text-lg font-black tabular-nums text-slate-900 dark:text-white tracking-tight">{value}</p>
-                <p className="text-[11px] font-medium uppercase tracking-wide text-slate-400 dark:text-slate-500">{label}</p>
+              ))}
+            </div>
+
+            {/* Trusted college network — infinite marquee, edge-faded via mask */}
+            <div className="border-t border-slate-200 dark:border-white/[0.06] py-4">
+              <p className="text-center text-[10px] font-bold uppercase tracking-[0.2em] text-slate-400 dark:text-slate-600 mb-3">
+                Top Colleges Profiled
+              </p>
+              <div
+                style={{
+                  maskImage: "linear-gradient(to right, transparent 0%, black 12%, black 88%, transparent 100%)",
+                  WebkitMaskImage:
+                    "linear-gradient(to right, transparent 0%, black 12%, black 88%, transparent 100%)",
+                }}
+              >
+                <Marquee pauseOnHover className="[--duration:24s]">
+                  {TRUST_COLLEGES.map((name) => (
+                    <div
+                      key={name}
+                      className="flex items-center gap-2 rounded-full border border-slate-200 dark:border-white/10 bg-white/70 dark:bg-white/[0.04] px-4 py-2 text-xs font-semibold text-slate-600 dark:text-slate-300"
+                    >
+                      <Building2 className="h-3.5 w-3.5 text-emerald-500 dark:text-emerald-400" />
+                      {name}
+                    </div>
+                  ))}
+                </Marquee>
               </div>
-            ))}
+            </div>
           </div>
         </section>
 
@@ -370,17 +414,19 @@ export default function HomePage() {
             </h2>
           </div>
 
-          <div className="grid gap-5 sm:grid-cols-3">
+          <BentoGrid>
             {features.map(({ icon: Icon, title, description, color }) => (
-              <SpotlightCard key={title} className="p-8">
-                <div className={`mb-5 inline-flex h-10 w-10 items-center justify-center rounded-xl border ${colorMap[color]}`}>
-                  <Icon className="h-5 w-5" strokeWidth={1.5} />
-                </div>
-                <h3 className="mb-2 text-sm font-semibold text-slate-900 dark:text-white">{title}</h3>
-                <p className="text-sm leading-relaxed text-slate-500 dark:text-slate-400">{description}</p>
-              </SpotlightCard>
+              <BentoGridItem key={title} className="h-full">
+                <SpotlightCard className="h-full p-8">
+                  <div className={`mb-5 inline-flex h-10 w-10 items-center justify-center rounded-xl border ${colorMap[color]}`}>
+                    <Icon className="h-5 w-5" strokeWidth={1.5} />
+                  </div>
+                  <h3 className="mb-2 text-sm font-semibold text-slate-900 dark:text-white">{title}</h3>
+                  <p className="text-sm leading-relaxed text-slate-500 dark:text-slate-400">{description}</p>
+                </SpotlightCard>
+              </BentoGridItem>
             ))}
-          </div>
+          </BentoGrid>
         </section>
 
         {/* ── College Explorer — interactive, filterable ───────────────────── */}
@@ -440,7 +486,7 @@ export default function HomePage() {
         </section>
 
         {/* ── Counsellor Consultation ───────────────────────────────────── */}
-        <section className="relative mx-auto w-full max-w-6xl px-6 py-20">
+        <section id="contact" className="relative mx-auto w-full max-w-6xl px-6 py-20">
           <div className="relative overflow-hidden glass rounded-3xl border border-slate-200 dark:border-transparent shadow-sm dark:shadow-none">
             <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
               <div className="h-64 w-96 rounded-full bg-cyan-500/12 blur-[80px]" />
@@ -512,6 +558,21 @@ export default function HomePage() {
               </div>
             </div>
           </div>
+        </section>
+
+        {/* ── Office Map ─────────────────────────────────────────────────── */}
+        <section className="relative mx-auto w-full max-w-6xl px-6 pb-20">
+          <div className="text-center mb-10">
+            <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-emerald-600 dark:text-emerald-400 mb-3">Visit Us</p>
+            <h2 className="text-4xl sm:text-5xl font-bold tracking-tight text-slate-900 dark:text-white mb-4">
+              Find Our Office
+            </h2>
+            <p className="text-slate-500 dark:text-slate-400 max-w-xl mx-auto">
+              Drop by for an in-person counselling session at our Bengaluru headquarters.
+            </p>
+          </div>
+
+          <OfficeMap />
         </section>
 
         {/* ── FAQ ────────────────────────────────────────────────────────── */}

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <rect width="64" height="64" rx="14" fill="#fff"/>
+  <path d="M18 40L32 14l14 26H18z" fill="#F97316"/>
+  <circle cx="32" cy="34" r="6" fill="#fff"/>
+  <text x="32" y="54" text-anchor="middle" font-family="system-ui,sans-serif" font-size="7" font-weight="800" fill="#EA580C">MCOMS</text>
+</svg>

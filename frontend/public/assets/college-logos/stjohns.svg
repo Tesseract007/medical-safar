@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <rect width="64" height="64" rx="14" fill="#fff"/>
+  <path d="M14 44V22l18-8 18 8v22" stroke="#7C3AED" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M24 44V30h16v14" stroke="#7C3AED" stroke-width="2.5"/>
+  <circle cx="32" cy="22" r="3" fill="#F59E0B"/>
+  <text x="32" y="56" text-anchor="middle" font-family="system-ui,sans-serif" font-size="7" font-weight="800" fill="#7C3AED">ST JOHN</text>
+</svg>

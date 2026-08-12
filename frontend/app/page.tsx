@@ -1,10 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
-  Brain,
-  TableProperties,
-  Compass,
-  ClipboardList,
   TrendingUp,
   ShieldCheck,
   Lock,
@@ -23,16 +19,17 @@ import HeroSection from "@/components/landing/HeroSection";
 import Header from "@/components/Header";
 import FloatingCollegeMarquee from "@/components/landing/FloatingCollegeMarquee";
 import FeatureShowcase from "@/components/landing/FeatureShowcase";
+import PlatformFeaturesBento from "@/components/landing/PlatformFeaturesBento";
+import HowItWorksZigZag from "@/components/landing/HowItWorksZigZag";
 import LeadPopup from "@/components/LeadPopup";
 import CollegeExplorer from "@/components/CollegeExplorer";
 import AdmissionJourney from "@/components/AdmissionJourney";
 import { PathwaysGrid, QuotasGrid } from "@/components/PathwaysAndQuotas";
-import SpotlightCard from "@/components/SpotlightCard";
 import OfficeMap from "@/components/OfficeMap";
 import AboutContent from "@/components/AboutContent";
 import BackToTop from "@/components/BackToTop";
 import { Marquee } from "@/components/ui/marquee";
-import { BentoGrid, BentoGridItem } from "@/components/ui/bento-grid";
+import ConstellationGrid from "@/components/ui/constellation-grid";
 import {
   FAQAccordion,
   SiteFooter,
@@ -111,48 +108,6 @@ const jsonLd = {
 // Static data
 // ---------------------------------------------------------------------------
 
-const features = [
-  {
-    icon: Brain,
-    title: "AI Rank Prediction",
-    description: "Enter your NEET score and get your predicted All-India Rank powered by our ML model trained on real NTA exam data from 2022–2025.",
-    color: "emerald",
-  },
-  {
-    icon: TableProperties,
-    title: "College Predictor",
-    description: "Filter 700+ medical colleges by category, quota, and state. See closing ranks, fees, and your personalised Dream / Target / Safe chances.",
-    color: "cyan",
-  },
-  {
-    icon: Compass,
-    title: "Counseling Assistant",
-    description: "Round-wise seat predictions for AIQ and state quotas — drag, reorder, and export your choice list for MCC counseling portals.",
-    color: "violet",
-  },
-];
-
-const howItWorks = [
-  {
-    step: "01",
-    icon: ClipboardList,
-    title: "Enter Your Expected NEET Score",
-    body: "Type your anticipated score out of 720, or switch to Advanced Mode to enter exact Biology, Chemistry, and Physics marks for pinpoint tie-breaker precision.",
-  },
-  {
-    step: "02",
-    icon: TrendingUp,
-    title: "ML Model Computes Your AIR",
-    body: "Our RandomForest model — trained on 9,180 NTA-anchored data points with index-based rank compression — calculates your All-India Rank along with a realistic variance band.",
-  },
-  {
-    step: "03",
-    icon: Compass,
-    title: "Explore Your College Landscape",
-    body: "See matched MBBS, BDS, and BAMS colleges under AIQ and State Quota with historical closing ranks, annual fees, and your admission probability for each — personalised to your category.",
-  },
-];
-
 const trustPoints = [
   {
     icon: TrendingUp,
@@ -170,12 +125,6 @@ const trustPoints = [
     body: "Factors in your reservation category, home state, preferred branch, and target quota to surface the colleges most relevant to your profile — not a generic list sorted by rank.",
   },
 ];
-
-const colorMap: Record<string, string> = {
-  emerald: "border-emerald-500/20 bg-emerald-500/10 text-emerald-400",
-  cyan:    "border-cyan-500/20    bg-cyan-500/10    text-cyan-400",
-  violet:  "border-violet-500/20  bg-violet-500/10  text-violet-400",
-};
 
 // ---------------------------------------------------------------------------
 // Static data — medical counselling sections
@@ -219,14 +168,7 @@ export default function HomePage() {
 
       {/* ── Ambient background layer ─────────────────────────────────────── */}
       <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
-        {/* Dot grid */}
-        <div
-          className="absolute inset-0 opacity-[0.055]"
-          style={{
-            backgroundImage: "radial-gradient(circle, #94a3b8 1px, transparent 1px)",
-            backgroundSize: "32px 32px",
-          }}
-        />
+        <ConstellationGrid variant="ambient" className="absolute inset-0 opacity-90 dark:opacity-85" />
         {/* Orb 1 — emerald, top-left */}
         <div className="orb-1 absolute -left-32 -top-32 h-[600px] w-[600px] rounded-full bg-emerald-500/20 blur-[140px]" />
         {/* Orb 2 — cyan, top-right */}
@@ -342,23 +284,7 @@ export default function HomePage() {
             </p>
           </div>
 
-          <div className="grid gap-5 sm:grid-cols-3 relative">
-            {/* Connector line */}
-            <div className="pointer-events-none hidden sm:block absolute top-10 left-[calc(16.67%+1rem)] right-[calc(16.67%+1rem)] h-px bg-gradient-to-r from-transparent via-emerald-500/30 to-transparent" aria-hidden />
-
-            {howItWorks.map(({ step, icon: Icon, title, body }) => (
-              <SpotlightCard key={step} className="p-8 flex flex-col gap-5">
-                <div className="flex items-start gap-4">
-                  <span className="text-4xl font-black tabular-nums gradient-text-em-cyan leading-none">{step}</span>
-                  <div className="mt-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-emerald-500/20 bg-emerald-500/10">
-                    <Icon className="h-4 w-4 text-emerald-600 dark:text-emerald-400" strokeWidth={1.6} />
-                  </div>
-                </div>
-                <h3 className="text-base font-semibold text-slate-900 dark:text-white leading-snug">{title}</h3>
-                <p className="text-sm leading-relaxed text-slate-500 dark:text-slate-400">{body}</p>
-              </SpotlightCard>
-            ))}
-          </div>
+          <HowItWorksZigZag />
         </section>
 
         {/* ── Feature bento ─────────────────────────────────────────────── */}
@@ -370,19 +296,7 @@ export default function HomePage() {
             </h2>
           </div>
 
-          <BentoGrid>
-            {features.map(({ icon: Icon, title, description, color }) => (
-              <BentoGridItem key={title} className="h-full">
-                <SpotlightCard className="h-full p-8">
-                  <div className={`mb-5 inline-flex h-10 w-10 items-center justify-center rounded-xl border ${colorMap[color]}`}>
-                    <Icon className="h-5 w-5" strokeWidth={1.5} />
-                  </div>
-                  <h3 className="mb-2 text-sm font-semibold text-slate-900 dark:text-white">{title}</h3>
-                  <p className="text-sm leading-relaxed text-slate-500 dark:text-slate-400">{description}</p>
-                </SpotlightCard>
-              </BentoGridItem>
-            ))}
-          </BentoGrid>
+          <PlatformFeaturesBento />
         </section>
 
         {/* ── College Explorer — interactive, filterable ───────────────────── */}

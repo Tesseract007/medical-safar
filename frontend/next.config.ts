@@ -32,6 +32,11 @@ const nextConfig: NextConfig = {
         protocol: "https",
         hostname: "images.unsplash.com",
       },
+      {
+        // Clearbit logos — FloatingCollegeMarquee college marks
+        protocol: "https",
+        hostname: "logo.clearbit.com",
+      },
     ],
   },
 

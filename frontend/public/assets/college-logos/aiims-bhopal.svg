@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <circle cx="32" cy="32" r="30" fill="#fff"/>
+  <circle cx="32" cy="32" r="28" stroke="#B91C1C" stroke-width="2.5"/>
+  <path d="M32 14v36M18 32h28" stroke="#B91C1C" stroke-width="5" stroke-linecap="round"/>
+  <text x="32" y="58" text-anchor="middle" font-family="system-ui,sans-serif" font-size="6" font-weight="700" fill="#B91C1C">BHOPAL</text>
+</svg>

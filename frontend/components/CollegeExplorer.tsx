@@ -23,9 +23,6 @@ interface CollegeData {
   imageUrl: string;
 }
 
-const GENERAL_IMAGE_URL =
-  "https://images.unsplash.com/photo-1581056771107-24ca5f033842?q=80&w=2940&auto=format&fit=crop";
-
 const COLLEGES: CollegeData[] = [
   {
     name: "St. John's Medical College",
@@ -34,7 +31,7 @@ const COLLEGES: CollegeData[] = [
     establishedYear: 1963,
     quotas: ["Govt", "Mgmt"],
     fees: { Govt: "₹60K/yr", Mgmt: "₹12L/yr" },
-    imageUrl: "https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?q=80&w=2940&auto=format&fit=crop",
+    imageUrl: "/Colleges/St. John.webp",
   },
   {
     name: "KMC Manipal",
@@ -43,7 +40,7 @@ const COLLEGES: CollegeData[] = [
     establishedYear: 1953,
     quotas: ["MCC", "Mgmt", "NRI"],
     fees: { MCC: "₹10L/yr", Mgmt: "₹24L/yr", NRI: "₹65L/yr" },
-    imageUrl: "https://images.unsplash.com/photo-1541339907198-e08756dedf3f?q=80&w=2940&auto=format&fit=crop",
+    imageUrl: "/Colleges/KMC Manipal.jpg",
   },
   {
     name: "Ramaiah Medical College",
@@ -52,7 +49,7 @@ const COLLEGES: CollegeData[] = [
     establishedYear: 1979,
     quotas: ["MCC", "Mgmt", "NRI"],
     fees: { MCC: "₹9L/yr", Mgmt: "₹22L/yr", NRI: "₹58L/yr" },
-    imageUrl: GENERAL_IMAGE_URL,
+    imageUrl: "/Colleges/Ramaih Medical Clg.webp",
   },
   {
     name: "JSS Medical College",
@@ -61,7 +58,7 @@ const COLLEGES: CollegeData[] = [
     establishedYear: 1984,
     quotas: ["MCC", "Mgmt", "NRI"],
     fees: { MCC: "₹8.5L/yr", Mgmt: "₹20L/yr", NRI: "₹52L/yr" },
-    imageUrl: GENERAL_IMAGE_URL,
+    imageUrl: "/Colleges/JSS Medical Clg.jpg",
   },
   {
     name: "CMC Vellore",
@@ -70,7 +67,7 @@ const COLLEGES: CollegeData[] = [
     establishedYear: 1900,
     quotas: ["Mgmt", "NRI"],
     fees: { Mgmt: "₹3L/yr", NRI: "₹18L/yr" },
-    imageUrl: "https://images.unsplash.com/photo-1562774053-701939374585?q=80&w=2866&auto=format&fit=crop",
+    imageUrl: "/Colleges/CMC Vellore.png",
   },
   {
     name: "Sri Ramachandra Medical College",
@@ -79,7 +76,7 @@ const COLLEGES: CollegeData[] = [
     establishedYear: 1985,
     quotas: ["MCC", "Mgmt", "NRI"],
     fees: { MCC: "₹11L/yr", Mgmt: "₹25L/yr", NRI: "₹60L/yr" },
-    imageUrl: GENERAL_IMAGE_URL,
+    imageUrl: "/Colleges/Sri Ramachandra Medical College.jpg",
   },
   {
     name: "SRM Medical College",
@@ -88,7 +85,7 @@ const COLLEGES: CollegeData[] = [
     establishedYear: 2013,
     quotas: ["Mgmt", "NRI"],
     fees: { Mgmt: "₹19L/yr", NRI: "₹48L/yr" },
-    imageUrl: GENERAL_IMAGE_URL,
+    imageUrl: "/Colleges/SRM Medical College.jpeg",
   },
   {
     name: "Grant Medical College",
@@ -97,7 +94,7 @@ const COLLEGES: CollegeData[] = [
     establishedYear: 1845,
     quotas: ["Govt"],
     fees: { Govt: "₹85K/yr" },
-    imageUrl: GENERAL_IMAGE_URL,
+    imageUrl: "/Colleges/Grant Medical College.webp",
   },
   {
     name: "Seth GS Medical College",
@@ -106,7 +103,7 @@ const COLLEGES: CollegeData[] = [
     establishedYear: 1925,
     quotas: ["Govt"],
     fees: { Govt: "₹80K/yr" },
-    imageUrl: GENERAL_IMAGE_URL,
+    imageUrl: "/Colleges/Seth GS Medical College.jpg",
   },
   {
     name: "D Y Patil Medical College",
@@ -115,7 +112,7 @@ const COLLEGES: CollegeData[] = [
     establishedYear: 1996,
     quotas: ["Mgmt", "NRI"],
     fees: { Mgmt: "₹21L/yr", NRI: "₹55L/yr" },
-    imageUrl: GENERAL_IMAGE_URL,
+    imageUrl: "/Colleges/D Y Patil Medical College.jpg",
   },
   {
     name: "Amrita School of Medicine",
@@ -124,7 +121,7 @@ const COLLEGES: CollegeData[] = [
     establishedYear: 2002,
     quotas: ["MCC", "Mgmt", "NRI"],
     fees: { MCC: "₹9.5L/yr", Mgmt: "₹23L/yr", NRI: "₹56L/yr" },
-    imageUrl: "https://images.unsplash.com/photo-1523050854058-8df90110c9f1?q=80&w=2940&auto=format&fit=crop",
+    imageUrl: "/Colleges/Amrita School of Medicine.jpg",
   },
 ];
 
@@ -361,29 +358,29 @@ function CollegeCard({ college, onEnquire }: { college: CollegeData; onEnquire: 
       <SpotlightCard className="overflow-hidden flex flex-col">
         {/* Image banner — fixed height, rounded top, zooms subtly on card hover
             (SpotlightCard's root carries the `group` class this reacts to). */}
-        <div className="relative h-48 w-full overflow-hidden rounded-t-2xl">
+        <div className="relative h-[200px] w-full overflow-hidden rounded-t-2xl">
           <Image
             src={college.imageUrl}
-            alt={`${college.name} campus`}
+            alt={college.name}
             fill
-            style={{ objectFit: "cover" }}
-            className="transition-transform duration-500 group-hover:scale-105"
+            sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+            className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-black/10 to-transparent" aria-hidden />
-          <span className="absolute left-3 top-3 inline-flex items-center gap-1 rounded-full border border-white/30 bg-black/30 backdrop-blur-sm px-2.5 py-1 text-[10px] font-bold text-white">
+          <div className="absolute inset-0 z-10 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
+          <span className="absolute left-3 top-3 z-20 inline-flex items-center gap-1 rounded-full border border-white/30 bg-black/30 px-2.5 py-1 text-[10px] font-bold text-white backdrop-blur-sm">
             <MapPin className="h-3 w-3" />
             {college.city}
           </span>
-          <span className="absolute right-3 bottom-3 flex h-7 w-7 items-center justify-center rounded-full border border-white/30 bg-black/30 backdrop-blur-sm text-white/90">
+          <span className="absolute right-3 bottom-3 z-20 flex h-7 w-7 items-center justify-center rounded-full border border-white/30 bg-black/30 text-white/90 backdrop-blur-sm">
             <span className="text-[10px] font-black tracking-tight">{initials}</span>
           </span>
+          <h3 className="absolute bottom-3 left-3 right-12 z-20 text-sm font-semibold leading-snug text-white">
+            {college.name}
+          </h3>
         </div>
 
         <div className="flex flex-1 flex-col gap-4 p-5">
-          <div>
-            <h3 className="text-sm font-semibold text-slate-900 dark:text-white leading-snug">{college.name}</h3>
-            <p className="mt-1 text-xs text-slate-400 dark:text-slate-500">Est. {college.establishedYear}</p>
-          </div>
+          <p className="text-xs text-slate-400 dark:text-slate-500">Est. {college.establishedYear}</p>
 
           <div className="flex flex-wrap gap-1.5">
             {college.quotas.map((q) => (

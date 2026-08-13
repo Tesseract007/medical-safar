@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import SessionProviderWrapper from "@/components/SessionProviderWrapper";
 import ThemeProviderWrapper from "@/components/ThemeProviderWrapper";
+import SmoothScrollProvider from "@/components/SmoothScrollProvider";
 import FloatingWhatsApp from "@/components/FloatingWhatsApp";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 
@@ -68,7 +69,7 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased scroll-smooth`}
+      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-[var(--background)] text-[var(--foreground)]">
         {/*
@@ -89,10 +90,12 @@ export default function RootLayout({
           - next-themes attribute="class" sets/removes "dark" on <html>
         */}
         <ThemeProviderWrapper>
-          <SessionProviderWrapper>
-            {children}
-            <FloatingWhatsApp />
-          </SessionProviderWrapper>
+          <SmoothScrollProvider>
+            <SessionProviderWrapper>
+              {children}
+              <FloatingWhatsApp />
+            </SessionProviderWrapper>
+          </SmoothScrollProvider>
         </ThemeProviderWrapper>
         {/* Global fractal-noise film — sits above paint, never intercepts input */}
         <div

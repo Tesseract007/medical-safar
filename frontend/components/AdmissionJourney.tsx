@@ -1,141 +1,193 @@
 "use client";
 
-import { useRef, useState } from "react";
-import { motion, useScroll, useMotionValueEvent } from "framer-motion";
+import { useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import { FileCheck2, ListChecks, ClipboardList, Compass, Trophy } from "lucide-react";
-import { AnimatedBeam } from "@/components/ui/animated-beam";
-
-// ---------------------------------------------------------------------------
-// Data
-// ---------------------------------------------------------------------------
 
 type StepIcon = typeof FileCheck2;
 
 interface JourneyStep {
   step: string;
+  short: string;
   icon: StepIcon;
   title: string;
   body: string;
+  detail: string;
 }
 
 const STEPS: JourneyStep[] = [
-  { step: "01", icon: FileCheck2,    title: "NEET Result",           body: "We help you interpret your score and official rank the moment results are declared." },
-  { step: "02", icon: ListChecks,    title: "Shortlist & Budget",    body: "Build a realistic college shortlist matched to your rank, category, and fee budget." },
-  { step: "03", icon: ClipboardList, title: "Registration",          body: "Guided registration on KEA, MCC, and relevant state counselling portals — no missed deadlines." },
-  { step: "04", icon: Compass,       title: "Choice Filling",        body: "Expert-reviewed choice order to maximise your admission chances in every round." },
-  { step: "05", icon: Trophy,        title: "Allotment & Reporting", body: "Document checklist and reporting support at your allotted college — right through to admission." },
+  {
+    step: "01",
+    short: "Result",
+    icon: FileCheck2,
+    title: "NEET Result",
+    body: "We help you interpret your score and official rank the moment results are declared.",
+    detail: "Score-to-rank mapping, category-wise percentile context, and a first-pass college probability band — ready before counselling portals open.",
+  },
+  {
+    step: "02",
+    short: "Shortlist",
+    icon: ListChecks,
+    title: "Shortlist & Budget",
+    body: "Build a realistic college shortlist matched to your rank, category, and fee budget.",
+    detail: "Dream / Target / Safe buckets across KEA, MCC, Management, and NRI — filtered by home state, category, and what your family can actually pay.",
+  },
+  {
+    step: "03",
+    short: "Registration",
+    icon: ClipboardList,
+    title: "Registration",
+    body: "Guided registration on KEA, MCC, and relevant state counselling portals — no missed deadlines.",
+    detail: "Document checklist, portal walkthroughs, and deadline alerts so a missed OTP or unsigned affidavit never costs you a round.",
+  },
+  {
+    step: "04",
+    short: "Choice Filling",
+    icon: Compass,
+    title: "Choice Filling",
+    body: "Expert-reviewed choice order to maximise your admission chances in every round.",
+    detail: "We reorder your list against historical closing ranks and freeze a lock-ready sequence before the portal countdown hits zero.",
+  },
+  {
+    step: "05",
+    short: "Reporting",
+    icon: Trophy,
+    title: "Allotment & Reporting",
+    body: "Document checklist and reporting support at your allotted college — right through to admission.",
+    detail: "Allotment letter, fee payment, original documents, and reporting-day logistics — we stay on the call until you are admitted.",
+  },
 ];
 
-const TOTAL_STEPS = STEPS.length;
+const AUTO_MS = 5000;
 
-// ---------------------------------------------------------------------------
-// Step card
-// ---------------------------------------------------------------------------
-
-function StepCard({
-  step,
-  icon: Icon,
-  title,
-  body,
-  isActive,
-  nodeRef,
-}: JourneyStep & { isActive: boolean; nodeRef: React.RefObject<HTMLDivElement | null> }) {
+function StepGraphic({ index }: { index: number }) {
+  const labels = ["AIR", "LIST", "PORTAL", "CHOICE", "SEAT"];
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 30 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.4 }}
-      transition={{ duration: 0.5, ease: "easeOut" }}
-      whileHover={{ y: -6, scale: 1.02, transition: { type: "spring", stiffness: 260, damping: 15 } }}
-      className={`glass glass-hover relative rounded-2xl p-6 flex flex-col gap-4 border backdrop-blur-xl shadow-sm dark:shadow-none transition-colors duration-300 ${
-        isActive
-          ? "border-emerald-500/60 dark:border-emerald-500/80 shadow-[0_0_20px_rgba(16,185,129,0.4)]"
-          : "border-slate-200 dark:border-white/10"
-      }`}
+    <div
+      aria-hidden
+      className="relative overflow-hidden rounded-2xl border border-slate-200/70 bg-gradient-to-br from-white/80 via-emerald-50/40 to-cyan-50/30 p-4 dark:border-white/[0.08] dark:from-white/[0.05] dark:via-emerald-500/[0.07] dark:to-cyan-500/[0.04]"
     >
-      <div className="flex items-center gap-3">
-        <span
-          className={`text-2xl font-black tabular-nums leading-none transition-all duration-300 ${
-            isActive
-              ? "gradient-text-em-cyan drop-shadow-[0_0_8px_rgba(16,185,129,0.65)]"
-              : "text-slate-300 dark:text-slate-700"
-          }`}
-        >
-          {step}
-        </span>
-        {/* Beam anchor node — AnimatedBeam paths connect to the center of this badge */}
-        <div
-          ref={nodeRef}
-          className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border transition-all duration-300 ${
-            isActive
-              ? "border-emerald-500/50 bg-emerald-500/20 shadow-[0_0_14px_rgba(16,185,129,0.5)]"
-              : "border-cyan-500/20 bg-cyan-500/10"
-          }`}
-        >
-          <Icon
-            className={`h-4 w-4 transition-colors duration-300 ${
-              isActive ? "text-emerald-500 dark:text-emerald-400" : "text-cyan-500 dark:text-cyan-400"
-            }`}
-            strokeWidth={1.6}
-          />
-        </div>
+      <div className="pointer-events-none absolute -right-8 -top-10 h-28 w-28 rounded-full bg-emerald-400/20 blur-3xl dark:bg-emerald-400/25" />
+      <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400 dark:text-slate-500">
+        Step snapshot
+      </p>
+      <div className="flex items-end gap-1.5">
+        {labels.map((label, i) => (
+          <div key={label} className="flex flex-1 flex-col items-center gap-1.5">
+            <div
+              className={`w-full rounded-md ${
+                i === index
+                  ? "h-16 bg-gradient-to-t from-emerald-500 to-cyan-400"
+                  : "h-8 bg-slate-200/80 dark:bg-white/10"
+              }`}
+            />
+            <span
+              className={`text-[8px] font-bold uppercase tracking-wide ${
+                i === index ? "text-emerald-600 dark:text-emerald-400" : "text-slate-400 dark:text-slate-600"
+              }`}
+            >
+              {label}
+            </span>
+          </div>
+        ))}
       </div>
-      <h3 className="text-sm font-semibold text-slate-900 dark:text-white leading-snug">{title}</h3>
-      <p className="text-xs leading-relaxed text-slate-500 dark:text-slate-400">{body}</p>
-    </motion.div>
+    </div>
   );
 }
 
-// ---------------------------------------------------------------------------
-// Scroll-reactive timeline with AnimatedBeam connectors
-// ---------------------------------------------------------------------------
-
 export default function AdmissionJourney() {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const [activeSteps, setActiveSteps] = useState<Set<number>>(new Set());
+  const [active, setActive] = useState(0);
+  const pausedRef = useRef(false);
+  const current = STEPS[active];
+  const Icon = current.icon;
 
-  // Stable per-step refs — beam anchor points (fixed count, declared explicitly
-  // rather than in a loop so hook identity never changes across renders).
-  const nodeRef0 = useRef<HTMLDivElement>(null);
-  const nodeRef1 = useRef<HTMLDivElement>(null);
-  const nodeRef2 = useRef<HTMLDivElement>(null);
-  const nodeRef3 = useRef<HTMLDivElement>(null);
-  const nodeRef4 = useRef<HTMLDivElement>(null);
-  const nodeRefs = [nodeRef0, nodeRef1, nodeRef2, nodeRef3, nodeRef4];
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      if (pausedRef.current) return;
+      setActive((prev) => (prev + 1) % STEPS.length);
+    }, AUTO_MS);
+    return () => window.clearInterval(id);
+  }, []);
 
-  // Scroll progress across the section — drives sequential step activation.
-  const { scrollYProgress } = useScroll({
-    target: containerRef,
-    offset: ["start 0.8", "end 0.35"],
-  });
-
-  useMotionValueEvent(scrollYProgress, "change", (latest) => {
-    const next = new Set<number>();
-    for (let i = 0; i < TOTAL_STEPS; i++) {
-      const threshold = i / (TOTAL_STEPS - 1);
-      if (latest >= threshold) next.add(i);
-    }
-    setActiveSteps((prev) => {
-      if (prev.size === next.size && [...prev].every((v) => next.has(v))) return prev;
-      return next;
-    });
-  });
+  function selectStep(index: number) {
+    pausedRef.current = true;
+    setActive(index);
+  }
 
   return (
-    <div ref={containerRef} className="relative">
-      <div className="grid gap-5 sm:grid-cols-5 relative">
-        {STEPS.map((s, i) => (
-          <StepCard key={s.step} {...s} isActive={activeSteps.has(i)} nodeRef={nodeRefs[i]} />
-        ))}
-      </div>
+    <div className="grid items-stretch gap-8 lg:grid-cols-[1fr_2fr]">
+      <ol className="flex flex-col gap-1.5">
+        {STEPS.map((s, i) => {
+          const isActive = i === active;
+          return (
+            <li key={s.step}>
+              <button
+                type="button"
+                onClick={() => selectStep(i)}
+                className={`relative flex w-full items-center gap-3 rounded-2xl px-4 py-3.5 text-left transition-colors ${
+                  isActive
+                    ? "bg-emerald-500/10 dark:bg-emerald-500/[0.08]"
+                    : "hover:bg-slate-100/80 dark:hover:bg-white/[0.04]"
+                }`}
+              >
+                {isActive && (
+                  <motion.span
+                    layoutId="journeyActiveBar"
+                    className="absolute inset-y-2 left-0 w-[3px] rounded-full bg-emerald-500 shadow-[0_0_12px_rgba(16,185,129,0.7)]"
+                    transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                  />
+                )}
+                <span
+                  className={`text-lg font-black tabular-nums ${
+                    isActive
+                      ? "gradient-text-em-cyan"
+                      : "text-slate-300 dark:text-slate-600"
+                  }`}
+                >
+                  {s.step}
+                </span>
+                <span
+                  className={`text-sm font-semibold ${
+                    isActive ? "text-slate-900 dark:text-white" : "text-slate-500 dark:text-slate-400"
+                  }`}
+                >
+                  {s.short}
+                </span>
+              </button>
+            </li>
+          );
+        })}
+      </ol>
 
-      {/* Beams connecting Step 1 → 2 → 3 → 4 → 5, each a travelling emerald pulse.
-          Declared explicitly (not via .map over the refs array) so no ref value
-          is ever read during render — only the stable ref objects are passed. */}
-      <AnimatedBeam containerRef={containerRef} fromRef={nodeRef0} toRef={nodeRef1} duration={3} delay={0}   pathColor="#94a3b8" pathOpacity={0.25} pathWidth={2} gradientStartColor="#10b981" gradientStopColor="#10b981" />
-      <AnimatedBeam containerRef={containerRef} fromRef={nodeRef1} toRef={nodeRef2} duration={3} delay={0.4} pathColor="#94a3b8" pathOpacity={0.25} pathWidth={2} gradientStartColor="#10b981" gradientStopColor="#10b981" />
-      <AnimatedBeam containerRef={containerRef} fromRef={nodeRef2} toRef={nodeRef3} duration={3} delay={0.8} pathColor="#94a3b8" pathOpacity={0.25} pathWidth={2} gradientStartColor="#10b981" gradientStopColor="#10b981" />
-      <AnimatedBeam containerRef={containerRef} fromRef={nodeRef3} toRef={nodeRef4} duration={3} delay={1.2} pathColor="#94a3b8" pathOpacity={0.25} pathWidth={2} gradientStartColor="#10b981" gradientStopColor="#10b981" />
+      <div className="relative min-h-[280px]">
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={current.step}
+            initial={{ opacity: 0, x: 24, filter: "blur(4px)" }}
+            animate={{ opacity: 1, x: 0, filter: "blur(0px)" }}
+            exit={{ opacity: 0, x: -16, filter: "blur(4px)" }}
+            transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
+            className="glass relative z-10 flex h-full flex-col gap-5 overflow-hidden rounded-3xl border border-slate-200/80 p-7 shadow-sm dark:border-white/10 dark:shadow-none sm:p-8"
+          >
+            <div className="flex items-center gap-3">
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-emerald-500/25 bg-emerald-500/10 shadow-[0_0_18px_rgba(16,185,129,0.25)]">
+                <Icon className="h-5 w-5 text-emerald-600 dark:text-emerald-400" strokeWidth={1.6} />
+              </div>
+              <div>
+                <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-emerald-600 dark:text-emerald-400">
+                  Step {current.step}
+                </p>
+                <h3 className="text-xl font-semibold tracking-tight text-slate-900 dark:text-white">
+                  {current.title}
+                </h3>
+              </div>
+            </div>
+            <p className="text-sm leading-relaxed text-slate-500 dark:text-slate-400">{current.body}</p>
+            <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-300">{current.detail}</p>
+            <StepGraphic index={active} />
+          </motion.div>
+        </AnimatePresence>
+      </div>
     </div>
   );
 }

@@ -239,7 +239,7 @@ export default function Header() {
 
           <nav className="hidden sm:flex items-center gap-7 text-sm text-slate-500 dark:text-slate-400">
             <a href="#how-it-works" className="hover:text-emerald-600 dark:hover:text-white transition-colors">How it works</a>
-            <a href="#features"     className="hover:text-emerald-600 dark:hover:text-white transition-colors">Features</a>
+            <a href="#platform"     className="hover:text-emerald-600 dark:hover:text-white transition-colors">Features</a>
             <a href="#faq"          className="hover:text-emerald-600 dark:hover:text-white transition-colors">FAQ</a>
           </nav>
 

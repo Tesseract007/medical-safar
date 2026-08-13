@@ -16,7 +16,9 @@ import {
   MessageCircle,
 } from "lucide-react";
 import HeroSection from "@/components/landing/HeroSection";
+import HeroReveal from "@/components/landing/HeroReveal";
 import Header from "@/components/Header";
+import { ZoomParallax } from "@/components/ui/zoom-parallax";
 import FloatingCollegeMarquee from "@/components/landing/FloatingCollegeMarquee";
 import FeatureShowcase from "@/components/landing/FeatureShowcase";
 import PlatformFeaturesBento from "@/components/landing/PlatformFeaturesBento";
@@ -28,6 +30,7 @@ import { PathwaysGrid, QuotasGrid } from "@/components/PathwaysAndQuotas";
 import OfficeMap from "@/components/OfficeMap";
 import AboutContent from "@/components/AboutContent";
 import BackToTop from "@/components/BackToTop";
+import StickyNav from "@/components/StickyNav";
 import { Marquee } from "@/components/ui/marquee";
 import ConstellationGrid from "@/components/ui/constellation-grid";
 import {
@@ -149,6 +152,40 @@ const TRUST_COLLEGES = [
   "Vydehi Institute",
 ];
 
+const ZOOM_PARALLAX_IMAGES = [
+  {
+    src: "https://images.unsplash.com/photo-1541339907198-e08756dedf3f?q=80&w=1280&auto=format&fit=crop",
+    alt: "Modern hospital corridor",
+    caption: "Your Medical Safar Begins Here.",
+  },
+  {
+    src: "https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?w=960&h=640&fit=crop&auto=format&q=70",
+    alt: "Doctors in consultation",
+    caption: "Data-Driven Decisions.",
+  },
+  {
+    src: "https://images.unsplash.com/photo-1576091160550-2173dba999ef?w=800&h=800&fit=crop&auto=format&q=70",
+    alt: "Medical students",
+  },
+  {
+    src: "https://images.unsplash.com/photo-1562774053-701939374585?w=960&h=640&fit=crop&auto=format&q=70",
+    alt: "Premium college campus",
+    caption: "700+ Institutions.",
+  },
+  {
+    src: "https://images.unsplash.com/photo-1516549655169-df83a0774514?q=80&w=1280&auto=format&fit=crop",
+    alt: "Surgical theatre",
+  },
+  {
+    src: "https://images.unsplash.com/photo-1523240795612-9a054b0db644?q=80&w=1280&auto=format&fit=crop",
+    alt: "Academic graduation",
+  },
+  {
+    src: "https://images.unsplash.com/photo-1585435557343-3b092031a831?q=80&w=1280&auto=format&fit=crop",
+    alt: "Assorted medicine blister packs",
+  },
+];
+
 // ---------------------------------------------------------------------------
 // Page
 // ---------------------------------------------------------------------------
@@ -184,12 +221,15 @@ export default function HomePage() {
         Header renders itself fixed + includes its own 64px layout spacer.
       */}
       <Header />
+      <StickyNav />
 
       {/* ── Main content ─────────────────────────────────────────────────── */}
       <main className="relative z-10 flex flex-1 flex-col">
 
-        {/* Hero */}
-        <HeroSection />
+        <ZoomParallax images={ZOOM_PARALLAX_IMAGES} />
+        <HeroReveal>
+          <HeroSection />
+        </HeroReveal>
 
         {/* ── Trust Bar ───────────────────────────────────────────────────── */}
         <section className="relative mx-auto w-full max-w-6xl px-6 pb-16">
@@ -258,7 +298,7 @@ export default function HomePage() {
         </section>
 
         {/* ── 5-Step Admission Journey ─────────────────────────────────────── */}
-        <section className="relative mx-auto w-full max-w-6xl px-6 py-20">
+        <section id="journey" className="relative mx-auto w-full max-w-6xl scroll-mt-40 px-6 py-20">
           <div className="text-center mb-16">
             <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-cyan-600 dark:text-cyan-400 mb-3">The Journey</p>
             <h2 className="text-4xl sm:text-5xl font-bold tracking-tight text-slate-900 dark:text-white mb-4">
@@ -288,7 +328,7 @@ export default function HomePage() {
         </section>
 
         {/* ── Feature bento ─────────────────────────────────────────────── */}
-        <section id="features" className="relative mx-auto w-full max-w-6xl px-6 py-20">
+        <section id="platform" className="relative mx-auto w-full max-w-6xl scroll-mt-40 px-6 py-20">
           <div className="text-center mb-16">
             <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-cyan-600 dark:text-cyan-400 mb-3">Platform</p>
             <h2 className="text-4xl sm:text-5xl font-bold tracking-tight text-slate-900 dark:text-white mb-4">
@@ -300,7 +340,7 @@ export default function HomePage() {
         </section>
 
         {/* ── College Explorer — interactive, filterable ───────────────────── */}
-        <section id="explorer" className="relative mx-auto w-full max-w-6xl px-6 py-20">
+        <section id="explorer" className="relative mx-auto w-full max-w-6xl scroll-mt-40 px-6 py-20">
           <div className="text-center mb-12">
             <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-violet-600 dark:text-violet-400 mb-3">Explore</p>
             <h2 className="text-4xl sm:text-5xl font-bold tracking-tight text-slate-900 dark:text-white mb-4">
@@ -315,7 +355,7 @@ export default function HomePage() {
         </section>
 
         {/* ── Seat Types / Quotas ───────────────────────────────────────── */}
-        <section className="relative mx-auto w-full max-w-6xl px-6 py-20">
+        <section id="quotas" className="relative mx-auto w-full max-w-6xl scroll-mt-40 px-6 py-20">
           <div className="text-center mb-16">
             <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-emerald-600 dark:text-emerald-400 mb-3">Seat Types</p>
             <h2 className="text-4xl sm:text-5xl font-bold tracking-tight text-slate-900 dark:text-white mb-4">
@@ -361,7 +401,7 @@ export default function HomePage() {
         </section>
 
         {/* ── Counsellor Consultation ───────────────────────────────────── */}
-        <section id="contact" className="relative mx-auto w-full max-w-6xl px-6 py-20">
+        <section id="contact" className="relative mx-auto w-full max-w-6xl scroll-mt-40 px-6 py-20">
           <div className="relative overflow-hidden glass rounded-3xl border border-slate-200 dark:border-transparent shadow-sm dark:shadow-none">
             <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
               <div className="h-64 w-96 rounded-full bg-cyan-500/12 blur-[80px]" />

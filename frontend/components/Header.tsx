@@ -31,7 +31,7 @@ import Logo from "@/components/Logo";
 
 const NAV_LINKS = [
   { href: "/dashboard", label: "NEET Rank Calculator", icon: Calculator },
-  { href: "#explorer",  label: "College Explorer",     icon: Building2 },
+  { href: "#colleges",  label: "College Explorer",     icon: Building2 },
   { href: "#about",     label: "About",                icon: Info },
   { href: "#contact",   label: "Location",             icon: MapPin },
 ];
@@ -75,9 +75,35 @@ export default function Header() {
     setProfileData({
       name: session.user.name ?? "Aspirant",
       email: session.user.email ?? "you@example.com",
-      contact: "",
+      contact: session.user.phoneNumber ?? "",
     });
   }
+
+  useEffect(() => {
+    if (status !== "authenticated" || !session?.user?.email) return;
+    let cancelled = false;
+
+    (async () => {
+      try {
+        const res = await fetch("/api/user/profile");
+        if (!res.ok || cancelled) return;
+        const user = await res.json();
+        if (cancelled) return;
+        setProfileData((prev) => ({
+          ...prev,
+          name: user.name || prev.name,
+          email: session.user?.email ?? prev.email,
+          contact: typeof user.phoneNumber === "string" ? user.phoneNumber : prev.contact,
+        }));
+      } catch {
+        // Session seed remains the fallback.
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [status, session?.user?.email]);
 
   const headerRef = useRef<HTMLElement>(null);
 
@@ -120,7 +146,7 @@ export default function Header() {
       setProfileData(draft);
       // Refresh the global NextAuth session so the new name propagates
       // anywhere else session.user is read from.
-      await updateSession?.({ name: draft.name });
+      await updateSession?.({ name: draft.name, phoneNumber: draft.contact });
 
       setIsEditingProfile(false);
       setSavedNotice(true);
@@ -355,79 +381,97 @@ export default function Header() {
                       animate={{ opacity: 1, x: 0 }}
                       exit={{ opacity: 0, x: 12 }}
                       transition={{ duration: 0.2 }}
-                      className="flex flex-col gap-4"
                     >
-                      <h3 className="text-sm font-semibold text-slate-900 dark:text-white">Edit Profile</h3>
+                      <div className="mx-auto mt-8 w-full max-w-4xl">
+                        <h3 className="mb-6 text-sm font-semibold text-slate-900 dark:text-white">Edit Profile</h3>
+                        <div className="flex flex-col gap-8 md:flex-row md:gap-12">
+                          <div className="flex shrink-0 flex-col items-center md:items-start">
+                            {session?.user?.image ? (
+                              // eslint-disable-next-line @next/next/no-img-element
+                              <img
+                                src={session.user.image}
+                                alt={profileData.name || "User"}
+                                referrerPolicy="no-referrer"
+                                className="h-24 w-24 rounded-full object-cover ring-2 ring-emerald-500/30 md:h-32 md:w-32"
+                              />
+                            ) : (
+                              <div className="flex h-24 w-24 items-center justify-center rounded-full bg-emerald-500/15 text-emerald-600 ring-2 ring-emerald-500/30 dark:text-emerald-400 md:h-32 md:w-32">
+                                <UserRound className="h-10 w-10 md:h-12 md:w-12" />
+                              </div>
+                            )}
+                          </div>
 
-                      <div className="flex flex-col gap-3">
-                        <div className="relative">
-                          <User className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 dark:text-slate-500" />
-                          <input
-                            type="text"
-                            value={draft.name}
-                            onChange={(e) => setDraft((d) => ({ ...d, name: e.target.value }))}
-                            placeholder="Full name"
-                            className="w-full bg-white/5 dark:bg-white/5 border border-white/10 dark:border-white/10 rounded-xl pl-10 pr-4 py-2 text-sm text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 transition-all"
-                          />
-                        </div>
+                          <div className="w-full flex-1 space-y-4">
+                            <div className="relative">
+                              <User className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 dark:text-slate-500" />
+                              <input
+                                type="text"
+                                value={draft.name}
+                                onChange={(e) => setDraft((d) => ({ ...d, name: e.target.value }))}
+                                placeholder="Full name"
+                                className="w-full rounded-xl border border-white/10 bg-white/5 py-2 pl-10 pr-4 text-sm text-slate-900 placeholder-slate-400 transition-all focus:outline-none focus:ring-2 focus:ring-emerald-500/50 dark:border-white/10 dark:bg-white/5 dark:text-white dark:placeholder-slate-500"
+                              />
+                            </div>
 
-                        <div className="relative">
-                          <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 dark:text-slate-500" />
-                          <input
-                            type="email"
-                            value={draft.email}
-                            onChange={(e) => setDraft((d) => ({ ...d, email: e.target.value }))}
-                            placeholder="you@example.com"
-                            className="w-full bg-white/5 dark:bg-white/5 border border-white/10 dark:border-white/10 rounded-xl pl-10 pr-4 py-2 text-sm text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 transition-all"
-                          />
-                        </div>
+                            <div className="relative">
+                              <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 dark:text-slate-500" />
+                              <input
+                                type="email"
+                                value={draft.email}
+                                onChange={(e) => setDraft((d) => ({ ...d, email: e.target.value }))}
+                                placeholder="you@example.com"
+                                className="w-full rounded-xl border border-white/10 bg-white/5 py-2 pl-10 pr-4 text-sm text-slate-900 placeholder-slate-400 transition-all focus:outline-none focus:ring-2 focus:ring-emerald-500/50 dark:border-white/10 dark:bg-white/5 dark:text-white dark:placeholder-slate-500"
+                              />
+                            </div>
 
-                        <div className="relative">
-                          <Phone className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 dark:text-slate-500" />
-                          <input
-                            type="tel"
-                            value={draft.contact}
-                            onChange={(e) => setDraft((d) => ({ ...d, contact: e.target.value }))}
-                            placeholder="+91 XXXXX XXXXX"
-                            className="w-full bg-white/5 dark:bg-white/5 border border-white/10 dark:border-white/10 rounded-xl pl-10 pr-4 py-2 text-sm text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 transition-all"
-                          />
+                            <div className="relative">
+                              <Phone className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 dark:text-slate-500" />
+                              <input
+                                type="tel"
+                                value={draft.contact}
+                                onChange={(e) => setDraft((d) => ({ ...d, contact: e.target.value }))}
+                                placeholder="+91 XXXXX XXXXX"
+                                className="w-full rounded-xl border border-white/10 bg-white/5 py-2 pl-10 pr-4 text-sm text-slate-900 placeholder-slate-400 transition-all focus:outline-none focus:ring-2 focus:ring-emerald-500/50 dark:border-white/10 dark:bg-white/5 dark:text-white dark:placeholder-slate-500"
+                              />
+                            </div>
+
+                            {saveError && (
+                              <p className="rounded-lg border border-rose-500/20 bg-rose-500/10 px-3 py-2 text-xs text-rose-500 dark:text-rose-400">
+                                {saveError}
+                              </p>
+                            )}
+
+                            <div className="flex justify-end gap-3 pt-2">
+                              <button
+                                type="button"
+                                onClick={cancelEditingProfile}
+                                disabled={isSaving}
+                                className="flex min-h-[44px] items-center justify-center rounded-xl border border-slate-200 bg-transparent px-5 text-sm font-semibold text-slate-600 transition-colors hover:bg-black/[0.04] disabled:cursor-not-allowed disabled:opacity-40 dark:border-white/10 dark:bg-white/5 dark:text-slate-300 dark:hover:bg-white/10"
+                              >
+                                Cancel
+                              </button>
+                              <button
+                                type="button"
+                                onClick={saveProfile}
+                                disabled={isSaving}
+                                className="flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-emerald-500 px-5 text-sm font-bold text-slate-950 transition-all hover:bg-emerald-400 disabled:cursor-not-allowed disabled:opacity-60"
+                              >
+                                {isSaving ? <Loader2 className="h-4 w-4 animate-spin" /> : "Save Changes"}
+                              </button>
+                            </div>
+
+                            {savedNotice && (
+                              <motion.p
+                                initial={{ opacity: 0, y: -4 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                className="text-right text-xs font-medium text-emerald-600 dark:text-emerald-400"
+                              >
+                                Profile updated!
+                              </motion.p>
+                            )}
+                          </div>
                         </div>
                       </div>
-
-                      {saveError && (
-                        <p className="rounded-lg border border-rose-500/20 bg-rose-500/10 px-3 py-2 text-xs text-rose-500 dark:text-rose-400">
-                          {saveError}
-                        </p>
-                      )}
-
-                      <div className="flex gap-3">
-                        <button
-                          type="button"
-                          onClick={cancelEditingProfile}
-                          disabled={isSaving}
-                          className="flex min-h-[44px] flex-1 items-center justify-center rounded-xl border border-slate-200 dark:border-white/10 bg-transparent dark:bg-white/5 text-sm font-semibold text-slate-600 dark:text-slate-300 transition-colors hover:bg-black/[0.04] dark:hover:bg-white/10 disabled:opacity-40 disabled:cursor-not-allowed"
-                        >
-                          Cancel
-                        </button>
-                        <button
-                          type="button"
-                          onClick={saveProfile}
-                          disabled={isSaving}
-                          className="flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl bg-emerald-500 text-sm font-bold text-slate-950 transition-all hover:bg-emerald-400 disabled:opacity-60 disabled:cursor-not-allowed"
-                        >
-                          {isSaving ? <Loader2 className="h-4 w-4 animate-spin" /> : "Save Changes"}
-                        </button>
-                      </div>
-
-                      {savedNotice && (
-                        <motion.p
-                          initial={{ opacity: 0, y: -4 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          className="text-xs font-medium text-emerald-600 dark:text-emerald-400"
-                        >
-                          Profile updated!
-                        </motion.p>
-                      )}
                     </motion.div>
                   )}
                 </AnimatePresence>

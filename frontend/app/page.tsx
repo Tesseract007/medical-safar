@@ -40,6 +40,7 @@ import {
   CONTACT_PHONE_E164,
   CONTACT_WHATSAPP_URL,
   CONTACT_EMAIL,
+  CONTACT_MAILTO_URL,
   CONTACT_ADDRESS,
 } from "@/components/FAQAndFooter";
 
@@ -340,7 +341,7 @@ export default function HomePage() {
         </section>
 
         {/* ── College Explorer — interactive, filterable ───────────────────── */}
-        <section id="explorer" className="relative mx-auto w-full max-w-6xl scroll-mt-40 px-6 py-20">
+        <section id="colleges" className="relative mx-auto w-full max-w-6xl scroll-mt-40 px-6 py-20">
           <div className="text-center mb-12">
             <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-violet-600 dark:text-violet-400 mb-3">Explore</p>
             <h2 className="text-4xl sm:text-5xl font-bold tracking-tight text-slate-900 dark:text-white mb-4">
@@ -454,7 +455,7 @@ export default function HomePage() {
                   </div>
                   <div>
                     <p className="text-xs font-bold uppercase tracking-wide text-slate-400 dark:text-slate-500">Email</p>
-                    <a href={`mailto:${CONTACT_EMAIL}`} className="text-sm font-semibold text-slate-900 dark:text-white hover:text-cyan-600 dark:hover:text-cyan-400 transition-colors break-all">
+                    <a href={CONTACT_MAILTO_URL} target="_blank" rel="noopener noreferrer" className="text-sm font-semibold text-slate-900 dark:text-white hover:text-cyan-600 dark:hover:text-cyan-400 transition-colors break-all">
                       {CONTACT_EMAIL}
                     </a>
                   </div>

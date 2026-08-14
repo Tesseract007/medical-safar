@@ -15,7 +15,7 @@ import {
   Clock,
   ChevronDown,
 } from "lucide-react";
-import { CONTACT_PHONE_E164 } from "@/components/FAQAndFooter";
+import { CONTACT_PHONE_E164, CONTACT_MAILTO_URL } from "@/components/FAQAndFooter";
 
 // ---------------------------------------------------------------------------
 // Data
@@ -179,7 +179,9 @@ export default function AboutContent() {
                     <div>
                       <p className="text-xs font-bold uppercase tracking-wide text-slate-400 dark:text-slate-500 mb-1">Email</p>
                       <a
-                        href="mailto:info@medicalsafar.in"
+                        href={CONTACT_MAILTO_URL}
+                        target="_blank"
+                        rel="noopener noreferrer"
                         className="text-sm font-medium text-slate-700 dark:text-slate-300 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors"
                       >
                         info@medicalsafar.in

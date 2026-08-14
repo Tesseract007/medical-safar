@@ -4,9 +4,9 @@ import { useEffect, useState } from "react";
 import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "framer-motion";
 
 const NAV_ITEMS = [
-  { id: "platform", label: "Platform" },
   { id: "journey", label: "Journey" },
-  { id: "explorer", label: "Explorer" },
+  { id: "platform", label: "Platform" },
+  { id: "colleges", label: "Colleges" },
   { id: "quotas", label: "Quotas" },
   { id: "contact", label: "Counsel" },
 ] as const;

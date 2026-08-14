@@ -37,7 +37,7 @@ async function handleUpdate(req: NextRequest) {
       body: JSON.stringify({
         email: session.user.email,
         name: name || undefined,
-        phoneNumber: contact || undefined,
+        phoneNumber: contact,
       }),
     });
 

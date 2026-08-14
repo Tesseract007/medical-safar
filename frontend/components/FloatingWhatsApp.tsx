@@ -1,21 +1,13 @@
 "use client";
 
 import { MessageCircle } from "lucide-react";
-import { useSession } from "next-auth/react";
 
 const WA_NUMBER = process.env.NEXT_PUBLIC_WA_NUMBER ?? "919110427826";
 
 export default function FloatingWhatsApp() {
-  const { data: session } = useSession();
 
   function handleClick() {
-    const user = session?.user;
-
-    const message = user
-      ? `Hi! I am ${user.name ?? "a student"} (${user.email ?? ""}) and I am looking for premium NEET counseling. Can we connect?`
-      : "Hi! I am looking for premium NEET counseling. Can we connect?";
-
-    const url = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(message)}`;
+    const url = `https://wa.me/${WA_NUMBER}?text=Hi!%20I%20am%20looking%20for%20premium%20NEET%20counseling.%20Can%20we%20connect%3F`;
     window.open(url, "_blank", "noopener,noreferrer");
   }
 

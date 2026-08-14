@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Phone, Mail, MessageCircle, X, CheckCircle2, Loader2 } from "lucide-react";
-import { CONTACT_PHONE_E164, CONTACT_EMAIL, CONTACT_WHATSAPP_URL } from "@/components/FAQAndFooter";
+import { CONTACT_PHONE_E164, CONTACT_MAILTO_URL, CONTACT_WHATSAPP_URL } from "@/components/FAQAndFooter";
 
 // ---------------------------------------------------------------------------
 // Config
@@ -323,7 +323,9 @@ export default function LeadPopup() {
                             +91 91104 27826
                           </a>
                           <a
-                            href={`mailto:${CONTACT_EMAIL}`}
+                            href={CONTACT_MAILTO_URL}
+                            target="_blank"
+                            rel="noopener noreferrer"
                             className="flex-1 flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-white/5 dark:bg-white/5 border border-white/10 dark:border-white/10 text-sm font-medium transition-all hover:bg-emerald-500/20 hover:text-emerald-400 hover:border-emerald-500/30 active:scale-95"
                           >
                             <Mail className="w-4 h-4" />

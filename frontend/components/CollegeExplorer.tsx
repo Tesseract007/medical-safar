@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import Image from "next/image";
 import { Search, MapPin, Building2, X, CheckCircle2, Loader2, MessageCircle } from "lucide-react";
 import SpotlightCard from "@/components/SpotlightCard";
+import { CONTACT_WHATSAPP_URL } from "@/components/FAQAndFooter";
 
 // ---------------------------------------------------------------------------
 // Data
@@ -512,7 +513,7 @@ export default function CollegeExplorer() {
             Get complete fee structures, real cutoffs, and personalized admission guidance for all medical colleges across India.
           </p>
           <a
-            href="https://wa.me/919110427826?text=Hi,%20I%20wanted%20counselling%20for%20Medical%20Colleges"
+            href={CONTACT_WHATSAPP_URL}
             target="_blank"
             rel="noopener noreferrer"
             className="mt-6 flex w-full max-w-[200px] items-center justify-center gap-2 px-4 py-3 rounded-xl bg-[#25D366] hover:bg-[#1EBE5D] text-white font-semibold transition-all hover:scale-[1.02] active:scale-95 shadow-[0_0_15px_rgba(37,211,102,0.2)]"

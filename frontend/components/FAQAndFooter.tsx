@@ -11,8 +11,11 @@ import { ChevronDown, Phone, Mail, MapPin, MessageCircle } from "lucide-react";
 
 export const CONTACT_PHONE_DISPLAY = "+91 9110427826";
 export const CONTACT_PHONE_E164 = "+919110427826";
-export const CONTACT_WHATSAPP_URL = "https://wa.me/919110427826";
+export const CONTACT_WHATSAPP_URL =
+  "https://wa.me/919110427826?text=Hi!%20I%20am%20looking%20for%20premium%20NEET%20counseling.%20Can%20we%20connect%3F";
 export const CONTACT_EMAIL = "info@medicalsafar.in";
+export const CONTACT_MAILTO_URL =
+  "mailto:info@medicalsafar.in?subject=NEET%20Counseling%20Inquiry&body=Hi%20Medical%20Safar%20Team%2C%0D%0A%0D%0AI%20am%20interested%20in%20premium%20NEET%20counseling.%20Please%20let%20me%20know%20how%20we%20can%20connect.%0D%0A%0D%0AThanks!";
 export const CONTACT_ADDRESS =
   "3rd Floor, No. 1 & 2, RV Building, 3rd Cross, Geddalahalli Main Rd, opposite Madina Masjid, Bengaluru, Karnataka 560094";
 
@@ -186,7 +189,9 @@ export function SiteFooter() {
             WhatsApp
           </a>
           <a
-            href={`mailto:${CONTACT_EMAIL}`}
+            href={CONTACT_MAILTO_URL}
+            target="_blank"
+            rel="noopener noreferrer"
             className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 dark:border-white/10 bg-white/70 dark:bg-white/[0.04] px-3.5 py-1.5 font-semibold text-slate-600 dark:text-slate-300 hover:border-emerald-500/40 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors"
           >
             <Mail className="h-3 w-3" />

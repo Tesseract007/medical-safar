@@ -29,8 +29,9 @@ export const metadata: Metadata = {
     "India's most accurate AI-powered NEET rank predictor and counseling platform. Predict your All-India rank, explore 700+ college cutoffs, and plan your MCC counseling strategy with confidence.",
 
   icons: {
-    icon: "/assets/medicalsafar-favicon.svg",
-    shortcut: "/assets/medicalsafar-favicon.svg",
+    icon: "/icon.svg",
+    shortcut: "/icon.svg",
+    apple: "/apple-icon.png",
   },
 
   openGraph: {

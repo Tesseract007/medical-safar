@@ -23,6 +23,7 @@ import {
   ArrowLeft,
 } from "lucide-react";
 import PremiumThemeToggle from "@/components/landing/PremiumThemeToggle";
+import Logo from "@/components/Logo";
 
 // ---------------------------------------------------------------------------
 // Menu data
@@ -219,21 +220,8 @@ export default function Header() {
             </button>
 
             {/* Logo — light version for dark bg, dark version for light bg */}
-            <Link href="/" className="flex-shrink-0" onClick={close}>
-              <Image
-                src="/assets/medicalsafar-logo-dark.svg"
-                alt="Medical Safar"
-                width={168}
-                height={32}
-                className="h-8 w-auto block dark:hidden"
-              />
-              <Image
-                src="/assets/medicalsafar-logo-light.svg"
-                alt="Medical Safar"
-                width={168}
-                height={32}
-                className="h-8 w-auto hidden dark:block"
-              />
+            <Link href="/" className="flex-shrink-0" onClick={close} aria-label="Medical Safar home">
+              <Logo />
             </Link>
           </div>
 

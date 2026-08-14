@@ -8,6 +8,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useSession, signIn, signOut } from "next-auth/react";
 import OnboardingModal from "@/components/OnboardingModal";
 import PremiumThemeToggle from "@/components/landing/PremiumThemeToggle";
+import Logo from "@/components/Logo";
 import ChoiceCanvas, { ShortlistCollege } from "@/components/ChoiceCanvas";
 import TrendChart, { generateMockTrend } from "@/components/TrendChart";
 import CipherBadge from "@/components/CipherBadge";
@@ -737,21 +738,8 @@ function Navbar() {
             <ArrowLeft className="h-4 w-4" />
           </Link>
 
-          <Link href="/" className="flex-shrink-0">
-            <Image
-              src="/assets/medicalsafar-logo-light.svg"
-              alt="Medical Safar"
-              width={189}
-              height={36}
-              className="h-9 w-auto hidden dark:block"
-            />
-            <Image
-              src="/assets/medicalsafar-logo-dark.svg"
-              alt="Medical Safar"
-              width={189}
-              height={36}
-              className="h-9 w-auto block dark:hidden"
-            />
+          <Link href="/" className="flex-shrink-0" aria-label="Medical Safar home">
+            <Logo />
           </Link>
 
           {/* Tier badge — shown only for White Coat members */}

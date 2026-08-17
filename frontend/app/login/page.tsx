@@ -13,7 +13,7 @@ export default function LoginPage() {
     setLoading(true);
     setError(null);
     try {
-      await signIn("google", { callbackUrl: "/dashboard" });
+      await signIn("google", { callbackUrl: "/" });
     } catch {
       setError("Sign-in failed. Please try again.");
       setLoading(false);

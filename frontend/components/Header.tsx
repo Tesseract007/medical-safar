@@ -261,12 +261,21 @@ export default function Header() {
             {/* Premium theme toggle */}
             <PremiumThemeToggle />
 
-            <Link
-              href="/login"
-              className="inline-flex items-center gap-2 rounded-xl border border-black/[0.09] dark:border-white/10 bg-black/[0.04] dark:bg-white/5 px-4 py-2 text-sm font-semibold text-slate-700 dark:text-slate-200 backdrop-blur-sm transition-all hover:border-emerald-500/40 hover:bg-emerald-500/10 hover:text-emerald-600 dark:hover:text-emerald-400"
-            >
-              Sign in
-            </Link>
+            {status === "authenticated" ? (
+              <Link
+                href="/dashboard"
+                className="inline-flex items-center gap-2 rounded-xl border border-black/[0.09] dark:border-white/10 bg-black/[0.04] dark:bg-white/5 px-4 py-2 text-sm font-semibold text-slate-700 dark:text-slate-200 backdrop-blur-sm transition-all hover:border-emerald-500/40 hover:bg-emerald-500/10 hover:text-emerald-600 dark:hover:text-emerald-400"
+              >
+                Dashboard
+              </Link>
+            ) : (
+              <Link
+                href="/login"
+                className="inline-flex items-center gap-2 rounded-xl border border-black/[0.09] dark:border-white/10 bg-black/[0.04] dark:bg-white/5 px-4 py-2 text-sm font-semibold text-slate-700 dark:text-slate-200 backdrop-blur-sm transition-all hover:border-emerald-500/40 hover:bg-emerald-500/10 hover:text-emerald-600 dark:hover:text-emerald-400"
+              >
+                Sign in
+              </Link>
+            )}
 
             <a
               href="#contact"
@@ -336,7 +345,7 @@ export default function Header() {
                           type="button"
                           onClick={() => {
                             close();
-                            signIn("google", { callbackUrl: "/dashboard" });
+                            signIn("google", { callbackUrl: "/" });
                           }}
                           className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-emerald-500 px-4 text-sm font-bold text-slate-950 transition-all hover:bg-emerald-400"
                         >

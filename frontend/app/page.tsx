@@ -33,9 +33,9 @@ import BackToTop from "@/components/BackToTop";
 import StickyNav from "@/components/StickyNav";
 import { Marquee } from "@/components/ui/marquee";
 import ConstellationGrid from "@/components/ui/constellation-grid";
+import { CinematicFooter } from "@/components/ui/motion-footer";
 import {
   FAQAccordion,
-  SiteFooter,
   CONTACT_PHONE_DISPLAY,
   CONTACT_PHONE_E164,
   CONTACT_WHATSAPP_URL,
@@ -535,7 +535,7 @@ export default function HomePage() {
         </section>
       </main>
 
-      <SiteFooter />
+      <CinematicFooter />
     </div>
   );
 }

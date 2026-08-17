@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import { ChevronDown, Phone, Mail, MapPin, MessageCircle } from "lucide-react";
 
@@ -203,6 +204,20 @@ export function SiteFooter() {
           <MapPin className="h-3 w-3 shrink-0 mt-0.5" />
           {CONTACT_ADDRESS}
         </p>
+
+        <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 pt-2 text-slate-500 dark:text-slate-500">
+          <Link href="/privacy" className="hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">
+            Privacy Policy
+          </Link>
+          <span className="opacity-30">·</span>
+          <Link href="/terms" className="hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">
+            Terms &amp; Conditions
+          </Link>
+          <span className="opacity-30">·</span>
+          <Link href="/disclaimer" className="hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">
+            Disclaimer
+          </Link>
+        </div>
 
         <div className="pt-2 text-slate-500 dark:text-slate-500">
           © 2026 Medical Safar. All rights reserved.

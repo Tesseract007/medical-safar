@@ -20,13 +20,20 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   metadataBase: new URL("https://www.medicalsafar.com"),
 
-  title: {
-    default: "Medical Safar | AI NEET Counselor & Predictor",
-    template: "%s | Medical Safar",
-  },
+  title: "Medical Safar | AI NEET Rank Predictor & MBBS Counseling",
 
   description:
-    "India's most accurate AI-powered NEET rank predictor and counseling platform. Predict your All-India rank, explore 700+ college cutoffs, and plan your MCC counseling strategy with confidence.",
+    "Medical Safar is India's most accurate AI-powered NEET rank predictor and college counseling platform. Get instant AIR estimates, cutoffs, and expert MBBS admission guidance.",
+
+  keywords: [
+    "Medical Safar",
+    "NEET Rank Predictor",
+    "NEET Counseling",
+    "MBBS Admission",
+    "NEET AI Tool",
+    "NEET UG",
+    "Medical Colleges India",
+  ],
 
   icons: {
     icon: "/icon.svg",
@@ -39,24 +46,24 @@ export const metadata: Metadata = {
     siteName: "Medical Safar",
     locale: "en_IN",
     url: "https://www.medicalsafar.com",
-    title: "Medical Safar | AI NEET Counselor & Predictor",
+    title: "Medical Safar | AI NEET Rank Predictor & MBBS Counseling",
     description:
-      "India's most accurate AI-powered NEET rank predictor and counseling platform. Explore 700+ college cutoffs and plan your MCC counseling strategy.",
+      "Medical Safar is India's most accurate AI-powered NEET rank predictor and college counseling platform. Get instant AIR estimates, cutoffs, and expert MBBS admission guidance.",
     images: [
       {
         url: "/assets/medicalsafar-favicon.svg",
         width: 1200,
         height: 630,
-        alt: "Medical Safar — AI NEET Counselor",
+        alt: "Medical Safar | AI NEET Rank Predictor & MBBS Counseling",
       },
     ],
   },
 
   twitter: {
     card: "summary_large_image",
-    title: "Medical Safar | AI NEET Counselor & Predictor",
+    title: "Medical Safar | AI NEET Rank Predictor & MBBS Counseling",
     description:
-      "Predict your NEET rank and get AI-powered college counseling guidance. Free for NEET 2026 aspirants.",
+      "Medical Safar is India's most accurate AI-powered NEET rank predictor and college counseling platform. Get instant AIR estimates, cutoffs, and expert MBBS admission guidance.",
     images: ["/assets/medicalsafar-favicon.svg"],
   },
 };

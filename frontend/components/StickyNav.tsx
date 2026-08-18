@@ -17,7 +17,9 @@ export default function StickyNav() {
   const [active, setActive] = useState<string>(NAV_ITEMS[0].id);
 
   useMotionValueEvent(scrollY, "change", (y) => {
-    setVisible(y > 600);
+    const isAtBottom =
+      window.innerHeight + y >= document.documentElement.scrollHeight - window.innerHeight;
+    setVisible(y > 600 && !isAtBottom);
   });
 
   useEffect(() => {

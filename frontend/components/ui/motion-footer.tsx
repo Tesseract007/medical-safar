@@ -216,7 +216,11 @@ MagneticButton.displayName = "MagneticButton";
 // -------------------------------------------------------------------------
 const MarqueeItem = () => (
   <div className="flex items-center space-x-12 px-6">
-    <span>NEET AI PREDICTOR</span> <span className="text-primary/60">✦</span> <span>ABSOLUTE ACCURACY</span> <span className="text-secondary/60">✦</span> <span>DATA-DRIVEN COUNSELING</span> <span className="text-primary/60">✦</span>
+    <span>NEET AI PREDICTOR</span> <span className="text-primary/60">✦</span>
+    <span>ABSOLUTE ACCURACY</span> <span className="text-secondary/60">✦</span>
+    <span>DATA-DRIVEN COUNSELING</span> <span className="text-primary/60">✦</span>
+    <span>100% FEE TRANSPARENCY</span> <span className="text-secondary/60">✦</span>
+    <span>1:1 PERSONAL COUNSELLOR</span> <span className="text-primary/60">✦</span>
   </div>
 );
 
@@ -306,7 +310,7 @@ export function CinematicFooter() {
           </div>
 
           {/* 1. Diagonal Sleek Marquee (Top of footer) */}
-          <div className="absolute top-12 left-0 z-10 w-full -rotate-2 scale-110 overflow-hidden border-y border-border/50 bg-background/60 py-4 shadow-2xl backdrop-blur-md">
+          <div className="absolute top-20 left-0 z-10 w-full -rotate-2 scale-110 overflow-hidden border-y border-border/50 bg-background/60 py-4 shadow-2xl backdrop-blur-md md:top-24">
             <div className="flex w-max animate-footer-scroll-marquee text-xs font-bold uppercase tracking-[0.3em] text-muted-foreground md:text-sm">
               <MarqueeItem />
               <MarqueeItem />

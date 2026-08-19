@@ -341,7 +341,7 @@ export default function HomePage() {
         </section>
 
         {/* ── College Explorer — interactive, filterable ───────────────────── */}
-        <section id="colleges" className="relative mx-auto w-full max-w-6xl scroll-mt-40 px-6 py-20">
+        <section id="colleges" className="relative mx-auto w-full max-w-[1400px] scroll-mt-40 px-4 py-20 lg:px-8">
           <div className="text-center mb-12">
             <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-violet-600 dark:text-violet-400 mb-3">Explore</p>
             <h2 className="text-4xl sm:text-5xl font-bold tracking-tight text-slate-900 dark:text-white mb-4">

@@ -494,7 +494,7 @@ export default function CollegeExplorer() {
       </div>
 
       {/* Animated card grid */}
-      <motion.div layout className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      <motion.div layout className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-4">
         <AnimatePresence mode="popLayout">
           {filtered.map((college) => (
             <CollegeCard key={college.name} college={college} onEnquire={setEnquiryCollege} />

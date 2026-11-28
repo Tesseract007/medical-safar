@@ -332,7 +332,7 @@ export function CinematicFooter() {
               <div className="flex w-full flex-wrap justify-center gap-4">
                 <MagneticButton
                   as="a"
-                  href="https://wa.me/919110427826?text=Hi!%20I%20am%20looking%20for%20premium%20NEET%20counseling.%20Can%20we%20connect%3F"
+                  href="https://wa.me/919122126891?text=Hi!%20I%20am%20looking%20for%20premium%20NEET%20counseling.%20Can%20we%20connect%3F"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="footer-glass-pill group flex items-center gap-3 rounded-full px-10 py-5 text-sm font-bold text-foreground md:text-base"

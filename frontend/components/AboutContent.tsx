@@ -197,7 +197,7 @@ export default function AboutContent() {
                         href={`tel:${CONTACT_PHONE_E164}`}
                         className="text-sm font-bold text-emerald-600 dark:text-emerald-400 hover:text-emerald-500 dark:hover:text-emerald-300 transition-colors"
                       >
-                        +91 91104 27826
+                        +91 91221 26891
                       </a>
                     </div>
                   </div>

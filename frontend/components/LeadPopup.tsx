@@ -320,7 +320,7 @@ export default function LeadPopup() {
                             className="flex-1 flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-white/5 dark:bg-white/5 border border-white/10 dark:border-white/10 text-sm font-medium transition-all hover:bg-emerald-500/20 hover:text-emerald-400 hover:border-emerald-500/30 active:scale-95"
                           >
                             <Phone className="w-4 h-4" />
-                            +91 91104 27826
+                            +91 91221 26891
                           </a>
                           <a
                             href={CONTACT_MAILTO_URL}

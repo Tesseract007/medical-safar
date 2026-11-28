@@ -10,10 +10,10 @@ import { ChevronDown, Phone, Mail, MapPin, MessageCircle } from "lucide-react";
 // WhatsApp / Email / Address touch-points across the landing page.
 // ---------------------------------------------------------------------------
 
-export const CONTACT_PHONE_DISPLAY = "+91 9110427826";
-export const CONTACT_PHONE_E164 = "+919110427826";
+export const CONTACT_PHONE_DISPLAY = "+91 9122126891";
+export const CONTACT_PHONE_E164 = "+919122126891";
 export const CONTACT_WHATSAPP_URL =
-  "https://wa.me/919110427826?text=Hi!%20I%20am%20looking%20for%20premium%20NEET%20counseling.%20Can%20we%20connect%3F";
+  "https://wa.me/919122126891?text=Hi!%20I%20am%20looking%20for%20premium%20NEET%20counseling.%20Can%20we%20connect%3F";
 export const CONTACT_EMAIL = "info@medicalsafar.in";
 export const CONTACT_MAILTO_URL =
   "mailto:info@medicalsafar.in?subject=NEET%20Counseling%20Inquiry&body=Hi%20Medical%20Safar%20Team%2C%0D%0A%0D%0AI%20am%20interested%20in%20premium%20NEET%20counseling.%20Please%20let%20me%20know%20how%20we%20can%20connect.%0D%0A%0D%0AThanks!";

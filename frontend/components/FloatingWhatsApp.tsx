@@ -2,7 +2,7 @@
 
 import { MessageCircle } from "lucide-react";
 
-const WA_NUMBER = process.env.NEXT_PUBLIC_WA_NUMBER ?? "919110427826";
+const WA_NUMBER = process.env.NEXT_PUBLIC_WA_NUMBER ?? "919122126891";
 
 export default function FloatingWhatsApp() {
 

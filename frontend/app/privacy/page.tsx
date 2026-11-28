@@ -633,13 +633,13 @@ export default function PrivacyPage() {
                 </a>
               </li>
               <li>
-                <a href="tel:+918971751158" className={link}>
-                  +91 89717 51158
+                <a href="tel:+919122126891" className={link}>
+                  +91-91221-26891
                 </a>
               </li>
               <li>
                 <a
-                  href="https://wa.me/918971751158"
+                  href="https://wa.me/919122126891"
                   target="_blank"
                   rel="noopener noreferrer"
                   className={link}

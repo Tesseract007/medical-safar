@@ -266,10 +266,10 @@ export default function DisclaimerPage() {
               </li>
               <li>
                 <a
-                  href="tel:+918971751158"
+                  href="tel:+919122126891"
                   className="text-emerald-600 underline-offset-2 hover:underline dark:text-emerald-400"
                 >
-                  +91-89717-51158
+                  +91-91221-26891
                 </a>
               </li>
               <li>Geddalahalli, Bengaluru, Karnataka 560094</li>
